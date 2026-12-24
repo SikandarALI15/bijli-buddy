@@ -78,7 +78,7 @@ def load_demo(db: Session, user: User) -> None:
         for month, units in bills)
     db.flush()
 
-    for code, acted_on in (("led_upgrade", date(2026, 9, 2)), ("motor_hours", date(2026, 9, 5))):
+    for code, acted_on in (("led_upgrade", date(2026, 8, 20)), ("motor_hours", date(2026, 8, 27))):
         suggestion = next(s for s in recs.open_suggestions(user) if s.code == code)
         recs.record(user, suggestion, "adopted", acted_on)
         db.flush()

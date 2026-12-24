@@ -83,7 +83,20 @@ class HomeState:
             account_type=profile.account_type, billing_type=profile.billing_type,
             bills=[(bill.month, bill.units) for bill in self.user.bills], current_month=cycle,
             load_kw=profile.sanctioned_load_kw, projected=watch["projected_kwh"] if watch else self.estimate["kwh"],
-            used=watch["used_kwh"] if watch else None, days_remaining=watch["days_remaining"] if watch else None)
+            used=watch["used_kwh"] if watch else None, days_remaining=watch["days_remaining"] if watch else None,
+            planned=self._planned_units(watch) if watch else None)
+
+    def _planned_units(self, watch: dict) -> float | None:
+        """Meter projection minus what accepted changes save on the days left.
+
+        Days already metered after a change are part of the pace, so that share is not subtracted again.
+        """
+        saved = 0.0
+        for row in self.user.recommendations:
+            if row.status == "adopted" and row.kwh_saved and row.acted_on >= watch["cycle_start"]:
+                metered = max(0, (watch["last_reading_date"] - row.acted_on).days)
+                saved += row.kwh_saved / 30 * watch["days_remaining"] * max(0.0, 1 - metered / watch["days_elapsed"])
+        return round(max(watch["used_kwh"], watch["projected_kwh"] - saved), 1) if saved else None
 
     @cached_property
     def cuts(self) -> dict:
@@ -226,7 +239,13 @@ def messages(state: HomeState, lang: Lang) -> list[dict]:
         found.append({"tone": tone, "text": pick(lang, en, ur), "link": link})
 
     watch, guard = state.unit_watch, state.guard
-    if watch and guard["applies"] and guard["will_cross"] and watch["used_kwh"] <= tariff.PROTECTED_LIMIT:
+    if watch and guard["applies"] and guard["will_cross"] and not guard["needs_cut"]:
+        plan_bill = guard["planned_bill"]
+        add("good",
+            f"With the change you accepted, this cycle should end near {num(guard['planned'])} units, a base bill of about Rs {num(plan_bill['total'])}. Your meter pace so far is {num(guard['projected'])}, so keep adding readings to see it drop.",
+            f"Aap ne jo mashwara maana us se yeh cycle taqreeban {num(guard['planned'])} units par khatam hoga, yani base bill taqreeban {num(plan_bill['total'])} rupay. Meter ki ab tak ki raftaar {num(guard['projected'])} ki hai, is liye readings likhte rahein.",
+            "usage")
+    elif watch and guard["applies"] and guard["will_cross"] and watch["used_kwh"] <= tariff.PROTECTED_LIMIT:
         now, stay = guard["bill"], guard["at_200"]
         add("critical",
             f"You are heading for {num(now['units'])} units, a base bill of about Rs {num(now['total'])}. Stopping at 200 makes it about Rs {num(stay['total'])}.",
@@ -291,7 +310,8 @@ def monthly_chart(state: HomeState) -> list[dict]:
     if state.estimate["kwh"] is not None and state.estimate["basis"] in ("meter", "appliances"):
         if not any(row["month"] == current for row in rows):
             rows.append({"month": current, "label": month_label(current), "kwh": state.estimate["kwh"],
-                         "amount": state.estimate["cost"], "estimated": True})
+                         "amount": state.guard["bill"]["total"] if state.guard["applies"] and state.guard["will_cross"]
+                         else state.estimate["cost"], "estimated": True})
     return rows
 
 

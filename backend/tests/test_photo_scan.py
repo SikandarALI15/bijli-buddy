@@ -109,9 +109,9 @@ def test_reading_is_checked_against_the_last_one(reading, last, expected):
 def test_bill_photo_keeps_only_known_and_valid_fields():
     client, _ = gemini((200, json.dumps({
         "month": "2026-08", "units": 214, "amount_pkr": "9,480", "previous_reading": 14200, "current_reading": "?",
-        "status": "protected", "name": "Someone"})))
+        "status": "Un-Protected", "name": "Someone"})))
     assert read_document("bill", "QUJD", "image/jpeg", SETTINGS, client) == {
-        "month": "2026-08", "units": 214, "amount_pkr": 9480, "previous_reading": 14200, "current_reading": None, "status": "protected"}
+        "month": "2026-08", "units": 214, "amount_pkr": 9480, "previous_reading": 14200, "current_reading": None, "status": "unprotected"}
 
 
 def test_photo_endpoints(client, monkeypatch):

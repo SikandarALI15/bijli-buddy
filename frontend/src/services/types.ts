@@ -151,6 +151,11 @@ export interface ActiveGuard {
   days_remaining: number | null
   will_cross: boolean
   bill: SlabBill | null
+  /** End of cycle if accepted changes are followed. null when none were accepted this cycle. */
+  planned: number | null
+  planned_bill: SlabBill | null
+  /** The plan, or the pace when there is no plan, still ends over 200. */
+  needs_cut: boolean
   at_200: SlabBill
   at_201: SlabBill
   jump: number

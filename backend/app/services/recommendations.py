@@ -134,7 +134,7 @@ def guard_cuts(suggestions: list[Suggestion], guard: dict) -> dict:
 
     Only the days left in the cycle count, so a change made late in the month saves less.
     """
-    projected = guard.get("projected")
+    projected = guard["planned"] if guard.get("planned") is not None else guard.get("projected")
     if not guard["applies"] or projected is None or not 180 <= projected <= 300:
         return {"by_key": {}, "plan": None}
     remaining = guard["days_remaining"] if guard["days_remaining"] is not None else 30
@@ -148,7 +148,7 @@ def guard_cuts(suggestions: list[Suggestion], guard: dict) -> dict:
 
     by_key = {item.key: result(item.kwh) for item in suggestions if item.kwh}
     plan = None
-    if guard["will_cross"]:
+    if guard["needs_cut"]:
         # The smallest single change that is enough, otherwise the largest ones added together.
         habits = sorted((item for item in best_habits(suggestions) if item.kwh), key=lambda item: item.kwh)
         single = next((item for item in habits if by_key[item.key]["keeps_under"]), None)

@@ -29,8 +29,9 @@ export function GuardPanel({ guard }: { guard: ActiveGuard }) {
         <Side bill={guard.at_200} tone="bg-[#14b89a]/15 ring-[#14b89a]/50" />
         <Side bill={guard.at_201} tone="bg-[#f2645a]/15 ring-[#f2645a]/60" />
       </dl>
-      <p className="mt-2.5 text-sm font-medium">{g.jump(pkr(guard.jump))}</p>
+      <p className="mt-2.5 text-sm font-medium">{g.jump(pkr(guard.jump))} {guard.protected && g.lose}</p>
       {guard.bill && guard.projected !== null && <p className="mt-1 text-sm text-[#d5def0]">{g.heading(n0(guard.bill.units), pkr(guard.bill.total))}</p>}
+      {guard.planned !== null && guard.planned_bill && <p className="mt-1 text-sm font-semibold text-[#5fd6ab]">{g.planned(n0(guard.planned), pkr(guard.planned_bill.total))}</p>}
       {guard.recovery_months > 0 && <p className="mt-1 text-sm text-[#ffc56b]">{g.recovery(guard.recovery_months)}</p>}
       <p className="mt-2 text-xs leading-relaxed text-[#b4c2de]">{guard.load_kw === null ? g.noLoad : g.load(n1(guard.load_kw))} {g.excluded}</p>
     </div>

@@ -50,7 +50,7 @@ Before you start: open the site a minute early, because the free server sleeps. 
 | 0:15 | Press **Load Interactive Demo** | "A made-up Karachi home, marked as sample data. Protected for six months." |
 | 0:25 | Dashboard meter | "Day 10. 71 units used, heading for 214. The safe pace is 6.4 a day, and they use 7.1." |
 | 0:45 | **Save** | "The first suggestion is the one that keeps them under 200. AC from 4 hours to 3. The month ends near 194." |
-| 1:05 | Point to Rs 4,893 | "Their average rate says 537 rupees. The real base bill moves by 4,893, because of the cliff." |
+| 1:00 | Press **I will do this**, then **Dashboard** | "The meter pace still says 214, because that is what was measured. The plan says 194 units and Rs 2,890. The app shows both." |
 | 1:20 | **Assistant**. Type "Will I cross 200 units?" | "The server calculates. Gemini only rewords." |
 | 1:35 | Switch to **Roman Urdu** | "And it speaks the way people speak." |
 | 1:45 | **Backup** | "When the power goes, it also shows how long the battery lasts." |
@@ -80,6 +80,9 @@ Time of Use and business meters, and homes with a sanctioned load of 5 kW or mor
 3. **Live demo.** Warning, AC cut, 194 units, Roman Urdu.
 4. **How it works.** Meter to projection to slab engine to ranked cuts. "AI reads and rewords. Code calculates."
 5. **Impact and next steps.** 8.8 million consumers lost protected status in a year. Next: a 20-home pilot and reminders to read the meter.
+
+**6. What happens to a home that has already crossed 200?**
+The app shows it as unprotected, prices every unit at unprotected rates, and counts the months left to recover. The sample home has never crossed, so the demo shows only the warning. To see it, add a past bill over 200 units on the Bill page.
 
 ## Sources
 

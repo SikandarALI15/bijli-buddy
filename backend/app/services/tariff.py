@@ -99,6 +99,7 @@ def applies_to(account_type: str, billing_type: str) -> bool:
 def guard(
     *, account_type: str, billing_type: str, bills: list[tuple[date, float]], current_month: date,
     load_kw: float | None, projected: float | None, used: float | None = None, days_remaining: int | None = None,
+    planned: float | None = None,
 ) -> dict:
     """Everything the 200 Unit Guard shows. Business and Time of Use meters keep their own pricing."""
     if not applies_to(account_type, billing_type):
@@ -116,6 +117,10 @@ def guard(
         "days_remaining": days_remaining,
         "will_cross": projected is not None and projected > PROTECTED_LIMIT,
         "bill": slab_bill(projected, status.protected, load_kw).as_dict() if projected is not None else None,
+        # Where the cycle ends if the changes the user accepted are followed. The measured pace stays in "projected".
+        "planned": planned,
+        "planned_bill": slab_bill(planned, status.protected, load_kw).as_dict() if planned is not None else None,
+        "needs_cut": (planned if planned is not None else projected or 0) > PROTECTED_LIMIT,
         "at_200": at_limit.as_dict(), "at_201": over.as_dict(), "jump": round(over.total) - round(at_limit.total),
         "source": SOURCE_NAME, "source_url": SOURCE_URL, "effective": EFFECTIVE,
     }

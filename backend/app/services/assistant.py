@@ -192,6 +192,10 @@ def _limit(state: HomeState, lang: Lang) -> str:
             lines.append(pick(
                 lang, f"Stay under {num(guard['safe_per_day'], 1)} units a day for the next {guard['days_remaining']} days to finish within 200.",
                 f"200 ke andar rehne ke liye agle {guard['days_remaining']} din roz {num(guard['safe_per_day'], 1)} units se kam chalayein."))
+    if guard["planned"] is not None:
+        lines.append(pick(
+            lang, f"With the changes you accepted, this cycle should end near {num(guard['planned'])} units, a base bill of about Rs {num(guard['planned_bill']['total'])}.",
+            f"Aap ne jo mashwaray maane un se yeh cycle taqreeban {num(guard['planned'])} units par khatam hoga, yani base bill taqreeban {num(guard['planned_bill']['total'])} rupay."))
     lines.append(pick(
         lang, f"At 200 units the base bill is about Rs {num(at['total'])}. At 201 it is about Rs {num(over['total'])}.",
         f"200 units par base bill taqreeban {num(at['total'])} rupay hai. 201 par taqreeban {num(over['total'])} rupay."))
@@ -230,8 +234,10 @@ def _forecast(state: HomeState, lang: Lang) -> str:
         return _need(lang, "Add a past bill or a few meter readings.", "Purana bill ya kuch meter readings likhein.")
     now = ""
     if state.estimate["kwh"] is not None and state.estimate["basis"] in ("meter", "appliances"):
-        cost = state.estimate["cost"]
-        rupees = pick(lang, f", or roughly Rs {num(cost)}", f", yani taqreeban {num(cost)} rupay") if cost is not None else ""
+        guard = state.guard
+        slab = guard["applies"] and guard["bill"] is not None
+        cost = guard["bill"]["total"] if slab else state.estimate["cost"]
+        rupees = pick(lang, f", a base bill of about Rs {num(cost)} by the official slab rates", f", yani official slab rates se base bill taqreeban {num(cost)} rupay") if slab else pick(lang, f", or roughly Rs {num(cost)}", f", yani taqreeban {num(cost)} rupay") if cost is not None else ""
         now = pick(lang, f"This month is heading for about {num(state.estimate['kwh'])} units{rupees}. ",
                    f"Is mahine taqreeban {num(state.estimate['kwh'])} units lagenge{rupees}. ")
     text = now + pick(lang, f"For {month_label(data['month'])} I estimate about {num(data['predicted_kwh'])} units",

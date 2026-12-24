@@ -68,12 +68,13 @@ function Estimator({ version }: { version: number }) {
       <Card title={t.bill.result}>
         {result && (
           <div aria-live="polite">
-            <p className="text-4xl font-bold tracking-tight tabular-nums">{result.estimated_bill === null ? '–' : pkr(result.estimated_bill)}</p>
-            {result.average_cost_per_unit === null && <div className="mt-3"><Notice tone="warning">{t.bill.needPrice}</Notice></div>}
+            <p className="text-4xl font-bold tracking-tight tabular-nums">{result.slab_bill ? pkr(result.slab_bill.total) : result.estimated_bill === null ? '–' : pkr(result.estimated_bill)}</p>
+            {result.slab_bill && <p className="text-muted mt-1 text-sm">{t.guard.slabRow}. {result.slab_bill.fixed === null && t.guard.noLoad} {t.guard.excluded}</p>}
+            {!result.slab_bill && result.average_cost_per_unit === null && <div className="mt-3"><Notice tone="warning">{t.bill.needPrice}</Notice></div>}
             {result.expected_units === null && <div className="mt-3"><Notice tone="warning">{t.bill.needUnits}</Notice></div>}
             <dl className="mt-4 space-y-2 text-sm">
-              {result.slab_bill && (
-                <div className="border-line mb-3 flex justify-between gap-4 border-b pb-3"><dt className="font-semibold">{t.guard.slabRow}<br /><span className="text-muted text-xs font-normal">{result.slab_bill.fixed === null ? t.guard.noLoad : t.guard.excluded}</span></dt><dd className="text-xl font-bold whitespace-nowrap tabular-nums">{pkr(result.slab_bill.total)}</dd></div>
+              {result.slab_bill && result.estimated_bill !== null && (
+                <div className="flex justify-between gap-4"><dt className="text-muted">{t.guard.averageRow}</dt><dd className="font-semibold tabular-nums">{pkr(result.estimated_bill)}</dd></div>
               )}
               {result.expected_units !== null && (
                 <div className="flex justify-between gap-4"><dt className="text-muted">{t.bill.expected}<br /><span className="text-xs">{t.dashboard.basis[result.units_basis]}</span></dt><dd className="font-semibold tabular-nums">{n0(result.expected_units)}</dd></div>
@@ -81,7 +82,7 @@ function Estimator({ version }: { version: number }) {
               {result.average_cost_per_unit !== null && (
                 <div className="flex justify-between gap-4"><dt className="text-muted">{t.bill.perUnit}<br /><span className="text-xs">{t.bill.source[result.rate_source]}</span></dt><dd className="font-semibold tabular-nums">Rs {n2(result.average_cost_per_unit)}</dd></div>
               )}
-              {result.cost_change !== null && (
+              {!result.slab_bill && result.cost_change !== null && (
                 <div className="flex justify-between gap-4"><dt className="text-muted">{t.bill.change}</dt><dd className="font-semibold tabular-nums">{pkr(Math.abs(result.cost_change))} {result.cost_change >= 0 ? t.bill.more : t.bill.less}</dd></div>
               )}
             </dl>

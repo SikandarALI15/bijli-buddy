@@ -67,7 +67,7 @@ function Suggestions() {
     return <Card><Empty icon={PiggyBank} title={t.save.empty} note={t.save.emptyNote} action={<Link to="/appliances" className={buttonClass()}>{t.appliances.add}</Link>} /></Card>
   }
   const { expected_savings: savings, progress, plan } = data
-  const willCross = data.guard.applies && data.guard.will_cross
+  const willCross = data.guard.applies && data.guard.needs_cut
 
   async function decide(item: Suggestion, action: 'adopt' | 'dismiss') {
     try {
@@ -105,6 +105,9 @@ function Suggestions() {
         </div>
       </section>
 
+      {data.guard.applies && data.guard.will_cross && !data.guard.needs_cut && data.guard.planned !== null && data.guard.planned_bill && (
+        <Notice tone="good"><b>{t.guard.onPlan}.</b> {t.guard.planned(n0(data.guard.planned), pkr(data.guard.planned_bill.total))}</Notice>
+      )}
       {plan && (
         <Notice tone={plan.keeps_under ? 'good' : 'warning'}>
           <b>{plan.keeps_under ? t.guard.plan(n0(plan.units_after)) : t.guard.planShort(n0(plan.units_after))}</b> {plan.titles.join(' + ')}. {t.guard.planBill(pkr(plan.bill_now), pkr(plan.bill_after))}

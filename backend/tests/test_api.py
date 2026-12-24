@@ -269,6 +269,23 @@ def test_demo_tells_the_200_unit_story(demo):
     assert "214" in answer and "7,353" in answer and "2,955" in answer
 
 
+def test_accepting_the_cut_shows_the_plan_beside_the_pace(demo):
+    key = demo.get("/api/recommendations").json()["items"][0]["key"]
+    row = demo.post(f"/api/recommendations/{key}/adopt").json()
+    data = demo.get("/api/dashboard").json()
+    guard = data["guard"]
+    assert guard["projected"] == 214 and guard["will_cross"]  # measured pace is not rewritten
+    assert round(guard["planned"]) == 194 and guard["planned_bill"]["total"] == 2890 and not guard["needs_cut"]
+    assert data["messages"][0]["tone"] == "good" and "194" in data["messages"][0]["text"]
+    assert demo.get("/api/recommendations").json()["plan"] is None
+    # A day later the change is partly in the pace, so it is not counted twice.
+    last = demo.get("/api/readings").json()[0]["reading_kwh"]
+    demo.post("/api/readings", json={"reading_date": "2026-09-11", "reading_kwh": last + 6.1})
+    assert demo.get("/api/dashboard").json()["guard"]["planned"] == pytest.approx(194, abs=1.5)
+    demo.delete(f"/api/recommendations/history/{row['id']}")
+    assert demo.get("/api/dashboard").json()["guard"]["planned"] is None
+
+
 def test_guard_skips_time_of_use_and_business(client):
     for change, reason in (({"billing_type": "tou"}, "tou"), ({"account_type": "business"}, "business")):
         client.put("/api/profile", json={"previous_units": 190, "previous_bill_pkr": 3500} | change)

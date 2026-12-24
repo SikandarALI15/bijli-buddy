@@ -40,7 +40,9 @@ export function UnitMeter({ watch, guard, actions = true }: { watch: UnitWatch |
     )
   }
 
-  const { icon: Icon, text, fill } = STATUS[watch.status]
+  const onPlan = guard?.applies && guard.will_cross && !guard.needs_cut
+  const { fill } = STATUS[watch.status]
+  const { icon: Icon, text } = STATUS[onPlan ? 'safe' : watch.status]
   const scale = Math.max(watch.limit, watch.projected_kwh, watch.used_kwh) * 1.08
   const at = (value: number) => `${Math.min(100, (value / scale) * 100)}%`
   return (
@@ -53,7 +55,7 @@ export function UnitMeter({ watch, guard, actions = true }: { watch: UnitWatch |
             <span className="pb-1 text-sm text-[#b4c2de]">{t.common.units}</span>
           </div>
         </div>
-        <p className={`flex items-center gap-2 text-sm font-semibold ${text}`}><Icon size={18} aria-hidden />{t.meter[watch.status]}</p>
+        <p className={`flex items-center gap-2 text-sm font-semibold ${text}`}><Icon size={18} aria-hidden />{onPlan ? t.guard.onPlan : t.meter[watch.status]}</p>
       </div>
 
       <div className="mt-6 mb-5">

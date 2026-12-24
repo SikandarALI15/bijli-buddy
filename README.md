@@ -37,6 +37,7 @@ The user enters what they already know: appliances, a past bill and the number o
 | Add by photo | Photograph an appliance or its label. Google Gemini recognises it, and the user checks the rows before adding them. Shown only when a Gemini key is set |
 | Bill | Estimate from readings, past bills or a fixed price. Optional Time of Use rates with date and source |
 | Meter and bill photos | Gemini reads the meter number, or the units, amount and month on a bill. The user checks and saves. Shown only when a Gemini key is set |
+| Your plan | After you accept a change, the dashboard shows the planned end of the cycle beside the measured pace |
 | Bill check | Compares the latest bill with the user's own meter readings and shows the gap in units and rupees |
 | Recovery id | A private id that opens the same home on another phone |
 | Save | Changes that keep the home under 200 come first, priced on the whole bill. Suggestions with problem, action, reason, units, rupees and priority. Accept one and the appliance list updates. Undo any time |

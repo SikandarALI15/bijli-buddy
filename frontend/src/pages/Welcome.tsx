@@ -16,6 +16,7 @@ const SAMPLE_GUARD: ActiveGuard = {
   applies: true, protected: true, assumed: false, high_load: false, months_known: 6, crossed_months: [], recovery_months: 0, load_kw: 2,
   used: 71.3, projected: 214, units_left: 128.7, safe_per_day: 6.4, days_remaining: 20, will_cross: true,
   bill: { units: 214, protected: false, slab: '201-300', rate: 33.1, energy: 7083, fixed: 700, total: 7783 },
+  planned: null, planned_bill: null, needs_cut: true,
   at_200: { units: 200, protected: true, slab: '101-200', rate: 13.01, energy: 2355, fixed: 600, total: 2955 },
   at_201: { units: 201, protected: false, slab: '201-300', rate: 33.1, energy: 6653, fixed: 700, total: 7353 },
   jump: 4398, source: '', source_url: '', effective: '2026-02-11',
