@@ -14,7 +14,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.deps import Db
-from app.api.routes import appliances, billing, profile, resilience, savings, usage
+from app.api.routes import appliances, billing, profile, resilience, savings, solar, usage
 from app.core.config import get_settings
 from app.core.database import create_tables
 
@@ -72,7 +72,7 @@ def health(db: Db):
     return {"status": "ok", "version": settings.app_version, "database": db.get_bind().dialect.name}
 
 
-for module in (profile, appliances, billing, usage, savings, resilience):
+for module in (profile, appliances, billing, usage, savings, resilience, solar):
     app.include_router(module.router)
 
 

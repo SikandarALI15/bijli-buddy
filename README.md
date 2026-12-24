@@ -45,6 +45,7 @@ The user enters what they already know: appliances, a past bill and the number o
 | Usage | Meter readings, unusual-use check, next-month forecast, weekly and monthly reports |
 | Backup | Battery time, effect of removing each item, comparison of setups |
 | Outages | A personal log. No live or official schedule is claimed |
+| Solar | For homes that use panels and the grid. Bill under an old, new or no agreement, a check of the export credit, panel output against the city's usual range, and work to move into sunny hours |
 | Assistant | Answers from your data, in both languages. Gemini is optional |
 
 The interface also has light and dark modes, phone and desktop layouts, and a table view for every chart.
@@ -138,6 +139,7 @@ TEST_DATABASE_URL=postgresql://user:password@localhost:5432/empty_test_db pytest
 - There are no user accounts. A random private id in the browser links a person to their data, so clearing browser data loses access unless the recovery id was saved. Anyone holding that id can open that data.
 - The app shows two estimates. One uses the average price of the last bill. The other uses official slab rates and fixed charges, as published in February 2026, and leaves out GST, duty, FCA, QTA and surcharges. Later rate changes need an update in `tariff.py`.
 - The month that crosses 200 is assumed to be billed fully at unprotected rates. Months without a saved bill are assumed to be at or under 200, and the app says so. Lifeline rates are not included.
+- Solar: export rates (Rs 25.32 old, Rs 8.13 new) come from [NEPRA's decision of 5 December 2026](https://nepra.org.pk/tariff/Tariff/Ex-WAPDA%20DISCOS/2026/TRF-100%20XWDISCOS%20PERIODIC%20ADJUSTMENT%203rd%20QUARTER%20OF%20CY%202026%2005-12-2026%2022908-25.pdf) and can be overridden. No published rule was found on how the 200 units are counted for homes with a solar agreement, so the 200 Unit Guard is off for them. Usual panel output covers five cities and is calculated, not measured. It has not been tested on real solar bills yet.
 - An appliance is assumed to draw its full wattage for the hours entered. ACs and refrigerators cycle on and off, so enter the hours they really run.
 - The forecast uses only the user's bills. It is not trained on national data and does not know the weather.
 - Tables are created automatically, but there are no database migrations yet.

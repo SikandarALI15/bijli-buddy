@@ -164,7 +164,7 @@ export interface ActiveGuard {
   effective: string
 }
 
-export type Guard = ActiveGuard | { applies: false; reason: 'tou' | 'business' }
+export type Guard = ActiveGuard | { applies: false; reason: 'tou' | 'business' | 'solar' }
 
 /** One change, priced on this cycle's whole slab bill */
 export interface GuardCut {
@@ -178,7 +178,7 @@ export interface GuardCut {
 export interface Message {
   tone: 'critical' | 'warning' | 'good' | 'info'
   text: string
-  link: 'usage' | 'save' | 'appliances' | 'bill'
+  link: 'usage' | 'save' | 'appliances' | 'bill' | 'solar'
 }
 
 export interface Progress {
@@ -420,4 +420,42 @@ export interface Outage {
   end_time: string
   duration_minutes: number
   source: string
+}
+
+export type SolarAgreement = 'none' | 'old' | 'new' | 'unknown'
+
+export interface SolarResult {
+  kind: 'none' | 'old' | 'new'
+  billed_kwh: number
+  credited_kwh: number
+  rate: number
+  credit: number
+  /** Null for Time of Use, business and 5 kW or larger connections, which the slab rates do not cover. */
+  energy: number | null
+  net: number | null
+  net_if_protected: number | null
+}
+
+export interface SolarMonth {
+  id: number
+  month: string
+  imported_kwh: number
+  exported_kwh: number
+  generated_kwh: number | null
+  credit_pkr: number | null
+  priced: boolean
+  results: SolarResult[]
+  credit_check: 'match' | 'lower' | 'higher' | 'carried' | 'new_rate' | null
+  used_kwh: number | null
+  self_used_kwh: number | null
+  self_used_percent: number | null
+  panels: { expected_low: number; expected_high: number; low: boolean } | null
+}
+
+export interface SolarData {
+  system: { agreement: SolarAgreement; size_kw: number | null; approved_kw: number | null; export_rate_pkr: number | null } | null
+  published: { old_rate: number; new_rate: number; source: string; source_url: string; new_scheme_starts: string }
+  months: SolarMonth[]
+  daytime: { items: { name: string; kwh: number }[]; kwh: number; needs_time: number; saving: number | null; gain_per_unit: number | null } | null
+  warnings: { tone: 'warning' | 'info'; text: string }[]
 }

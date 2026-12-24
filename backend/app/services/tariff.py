@@ -99,11 +99,16 @@ def applies_to(account_type: str, billing_type: str) -> bool:
 def guard(
     *, account_type: str, billing_type: str, bills: list[tuple[date, float]], current_month: date,
     load_kw: float | None, projected: float | None, used: float | None = None, days_remaining: int | None = None,
-    planned: float | None = None,
+    planned: float | None = None, solar_agreement: str | None = None,
 ) -> dict:
-    """Everything the 200 Unit Guard shows. Business and Time of Use meters keep their own pricing."""
+    """Everything the 200 Unit Guard shows. Business and Time of Use meters keep their own pricing.
+
+    No published rule says how the 200 units are counted once a home may export, so those homes get no verdict.
+    """
     if not applies_to(account_type, billing_type):
         return {"applies": False, "reason": "tou" if billing_type == "tou" else "business"}
+    if solar_agreement not in (None, "none"):
+        return {"applies": False, "reason": "solar"}
     status = protected_status(bills, current_month, load_kw)
     at_limit = slab_bill(PROTECTED_LIMIT, status.protected, load_kw)
     over = slab_bill(PROTECTED_LIMIT + 1, status.protected, load_kw)

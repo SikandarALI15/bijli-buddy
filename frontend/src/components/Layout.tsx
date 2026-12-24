@@ -1,6 +1,6 @@
 import {
   Activity, BatteryCharging, EllipsisVertical, LayoutDashboard, MessageCircle, Moon, PiggyBank, Plug, PowerOff,
-  ReceiptText, Settings, Sun, Zap, type LucideIcon,
+  ReceiptText, Settings, SolarPanel, Sun, Zap, type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
@@ -11,7 +11,8 @@ import { Modal } from './ui'
 const ITEMS = [
   ['/', 'dashboard', LayoutDashboard], ['/appliances', 'appliances', Plug], ['/bill', 'bill', ReceiptText],
   ['/save', 'save', PiggyBank], ['/usage', 'usage', Activity], ['/backup', 'backup', BatteryCharging],
-  ['/outages', 'outages', PowerOff], ['/assistant', 'assistant', MessageCircle], ['/settings', 'settings', Settings],
+  ['/outages', 'outages', PowerOff], ['/solar', 'solar', SolarPanel], ['/assistant', 'assistant', MessageCircle],
+  ['/settings', 'settings', Settings],
 ] as const satisfies readonly (readonly [string, string, LucideIcon])[]
 
 export function Brand({ onNavy = false }: { onNavy?: boolean }) {

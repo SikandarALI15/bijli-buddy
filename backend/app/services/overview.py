@@ -77,14 +77,17 @@ class HomeState:
     @cached_property
     def guard(self) -> dict:
         """The 200-unit check, from this cycle's meter pace or else the appliance list."""
-        profile, watch = self.user.profile, self.unit_watch
+        profile, watch, solar = self.user.profile, self.unit_watch, self.user.solar
+        # An appliance list says what a home uses, not what it buys from the grid once it has panels.
+        listed = self.estimate["kwh"] if solar is None else None
         cycle = watch["cycle_start"].replace(day=1) if watch else self.as_of.replace(day=1)
         return tariff.guard(
             account_type=profile.account_type, billing_type=profile.billing_type,
             bills=[(bill.month, bill.units) for bill in self.user.bills], current_month=cycle,
-            load_kw=profile.sanctioned_load_kw, projected=watch["projected_kwh"] if watch else self.estimate["kwh"],
+            load_kw=profile.sanctioned_load_kw, projected=watch["projected_kwh"] if watch else listed,
             used=watch["used_kwh"] if watch else None, days_remaining=watch["days_remaining"] if watch else None,
-            planned=self._planned_units(watch) if watch else None)
+            planned=self._planned_units(watch) if watch else None,
+            solar_agreement=solar.agreement if solar else None)
 
     def _planned_units(self, watch: dict) -> float | None:
         """Meter projection minus what accepted changes save on the days left.
@@ -264,6 +267,12 @@ def messages(state: HomeState, lang: Lang) -> list[dict]:
             f"At this pace you will reach {num(watch['projected_kwh'])} units. Stay under {num(watch['safe_per_day'], 1)} units a day to finish within {watch['limit']}.",
             f"Isi raftaar se {num(watch['projected_kwh'])} units ho jayenge. {watch['limit']} ke andar rehne ke liye roz {num(watch['safe_per_day'], 1)} units se kam chalayein.",
             "usage")
+
+    if guard["reason"] == "solar":
+        add("info",
+            "Your home has a solar agreement. We found no published rule on how your 200 units are counted, so check the status on your bill.",
+            "Aap ke ghar ka solar agreement hai. Aap ke 200 units kaise gine jate hain, is ka shaya shuda rule nahi mila, is liye bill par status dekhein.",
+            "solar")
 
     for item in state.anomalies["items"][-1:]:
         found.append({"tone": "warning", "text": anomaly_text(item, lang), "link": "usage"})

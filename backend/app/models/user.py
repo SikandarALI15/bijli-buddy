@@ -49,6 +49,12 @@ class User(Base):
     battery_configs: Mapped[list["BatteryConfiguration"]] = relationship(  # noqa: F821
         back_populates="user", cascade="all, delete-orphan", passive_deletes=True, order_by="BatteryConfiguration.id"
     )
+    solar: Mapped["SolarSystem | None"] = relationship(  # noqa: F821
+        back_populates="user", uselist=False, cascade="all, delete-orphan", passive_deletes=True
+    )
+    solar_months: Mapped[list["SolarMonth"]] = relationship(  # noqa: F821
+        back_populates="user", cascade="all, delete-orphan", passive_deletes=True, order_by="SolarMonth.month"
+    )
 
 
 class HouseholdProfile(Base):
