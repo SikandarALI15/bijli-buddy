@@ -20,7 +20,7 @@ Pakistani households face high electricity bills but see their usage only once a
 
 ## D. Technical architecture
 
-A React and TypeScript frontend calls a FastAPI backend. All calculations are in separate Python services, so each number has one source and is tested. SQLAlchemy stores data in SQLite or PostgreSQL. Scikit-learn runs a linear regression on the user's own bills, with a yearly cycle after 12 months. Robust statistics flag unusual days. Gemini is optional and only rewords answers. Everything ships as one Docker image.
+A React and TypeScript frontend calls a FastAPI backend. All calculations are in separate Python services, so each number has one source and is tested. SQLAlchemy stores data in SQLite or PostgreSQL. Scikit-learn runs a linear regression on the user's own bills, with a yearly cycle after 12 months. Robust statistics flag unusual days. Gemini is optional: it recognises appliances in photos and rewords answers, but calculates nothing. Everything ships as one Docker image.
 
 ## E. 90-second pitch
 
@@ -56,7 +56,9 @@ Before you start: load the demo once, press **Reset demo**, and close other tabs
 | 1:40 | **Assistant**. Press "How can I save 500 PKR?" | "It answers from this home's data." |
 | 1:50 | Switch to **Roman Urdu** | "And it speaks the way people speak." |
 
-If the network fails, run it on your laptop. Nothing in the demo needs the internet.
+If photo recognition is switched on and tested, you can replace the Backup step: **Appliances**, **Add by photo**, a photo of an AC label, then **Add**. Say: "No typing. It reads the label, and I check it before saving."
+
+If the network fails, run it on your laptop. Apart from photo recognition, nothing in the demo needs the internet.
 
 ## G. Likely judges' questions
 
@@ -70,7 +72,7 @@ Yes, and we keep it modest. It is a scikit-learn linear regression on the user's
 It takes a few seconds, and one reading a week is enough, because gaps are averaged. There is something useful after the first two entries. The next step would be reading the number from a photo of the meter.
 
 **4. What stops the AI from giving wrong advice?**
-Gemini never calculates. The server builds the answer, and Gemini may only reword it. Any reply with a number that is not in our answer is thrown away. Without Gemini, the app still answers.
+Gemini never calculates. From a photo it only names appliances and reads a printed wattage, and the user checks them before saving. In the assistant, the server builds the answer, and Gemini may only reword it. Any reply with a number that is not in our answer is thrown away. Without Gemini, the app still answers.
 
 **5. How do you know it saves money?**
 We have not measured real households yet, so we claim estimated savings only. The next step is a pilot: 20 homes, two months, comparing their bills with the same months last year.

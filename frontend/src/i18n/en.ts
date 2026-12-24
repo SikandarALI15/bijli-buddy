@@ -89,6 +89,12 @@ export const en = {
     deleteTitle: (name: string) => `Delete ${name}?`, deleteNote: 'Its units will be removed from your estimates.', peakUse: (h: string) => `${h} peak hours a day`,
     assumedPeak: 'assumed', preview: (units: string) => `This uses about ${units} units a month.`,
   },
+  scan: {
+    button: 'Add by photo', title: 'Add appliances by photo', choose: 'Take or choose a photo', tip: 'Show the appliance or its label. One photo can hold several.', reading: 'Looking for appliances',
+    check: 'Check these, and set the hours you really use them.', fromLabel: 'Watts read from label', typical: 'Typical watts', none: 'We could not find an appliance here. Go closer, use more light, or add it by hand.', failed: 'We could not read this photo. Try again, or add the appliance by hand.', badFile: 'This file could not be opened. Choose a JPG or PNG photo.',
+    another: 'Another photo', manual: 'Add by hand', add: (n: number) => (n === 1 ? 'Add 1 appliance' : `Add ${n} appliances`), added: (n: number) => (n === 1 ? '1 appliance added.' : `${n} appliances added.`), preview: (units: string) => `Together about ${units} units a month.`,
+    privacy: 'The photo is sent to Google Gemini to recognise the appliance, and Google may use it to improve its services. Bijli Buddy does not keep it. Leave people and documents out of the picture.',
+  },
   bill: {
     title: 'Bill estimator', intro: 'Estimate your next bill from your own numbers.',
     disclaimer: 'This is an estimate, not an official bill from K-Electric or any other company. Taxes, fixed charges, fuel adjustments and tariff slabs can change the final amount.',

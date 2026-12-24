@@ -24,6 +24,7 @@ Interactive documentation with every field is at `/docs` when the backend is run
 | GET | `/api/tariff` | Read Tariff |
 | PUT | `/api/tariff` | Save the user's own prices. Confirming Time of Use also sets the billing type. |
 | POST | `/api/bill/estimate` | Estimate a bill from typed values, filling any gap from saved data. |
+| POST | `/api/appliances/scan` | Recognise appliances in a photo (`image_base64`, `mime_type`). Saves nothing. 503 without a Gemini key, 429 over the hourly limit. |
 | GET | `/api/dashboard` | Read Dashboard |
 | GET | `/api/readings` | Newest first. |
 | POST | `/api/readings` | Add Reading |

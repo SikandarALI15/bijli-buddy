@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.8-flash"
     gemini_timeout_seconds: float = 12.0
+    # Tried for photos when the main model is busy, over its quota or retired.
+    gemini_fallback_model: str = "gemini-3.5-flash-lite"
+    gemini_photo_timeout_seconds: float = 30.0
 
     # Built frontend, served by the API in the single-container deployment.
     frontend_dist: str = str(PROJECT_DIR / "frontend" / "dist")

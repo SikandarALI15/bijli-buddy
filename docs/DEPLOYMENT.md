@@ -1,6 +1,6 @@
 # Deployment
 
-The project has not been deployed. These are instructions. Hosting plans and prices change, so check the current terms of each service.
+A live copy runs on Render at https://bijli-buddy.onrender.com, from the included blueprint. Hosting plans and prices change, so check the current terms of each service.
 
 ## Option A: one container
 
@@ -16,6 +16,8 @@ Set `DATABASE_URL` to a PostgreSQL address on any host whose disk is temporary. 
 ### Render, with the included blueprint
 
 `render.yaml` describes the container and its database. In Render choose **New > Blueprint**, connect this repository and press **Deploy Blueprint**. Free services sleep after 15 minutes without visitors and take about a minute to wake. Free databases expire after 30 days ([Render's terms](https://render.com/docs/free)).
+
+To turn on adding appliances by photo, create a key in [Google AI Studio](https://aistudio.google.com/apikey). In Render open the web service, then **Environment**, add `GEMINI_API_KEY` and save. Never put the key in the repository.
 
 ### Google Cloud Run
 

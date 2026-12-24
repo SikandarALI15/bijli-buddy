@@ -67,6 +67,12 @@ export const ur: Dict = {
     wattNote: 'Default wattage andazay hain. Apni appliance ka label dekhein, kyun ke asal istemal model, umar aur mausam se badalta hai.', wattSource: 'Defaults K-Electric ki appliances ki list se', fridgeHint: 'Sirf woh ghante likhein jab motor chalti hai, aam taur par 8 se 12, poore 24 nahi.', acHint: 'AC beech mein rukta hai to poori wattage har waqt nahi leta. Agar aap ka AC aksar rukta hai to ghante kam likhein.',
     share: 'Hissa', cost: 'Mahana kharcha', usage: 'Istemal', empty: 'Abhi koi appliance nahi', emptyNote: 'Bari cheezon se shuru karein: AC, fridge, pankhay aur pani ki motor.', deleteTitle: (name) => `${name} delete karein?`, deleteNote: 'Is ke units aap ke andazay se nikal jayenge.', peakUse: (h) => `roz ${h} peak ghante`, assumedPeak: 'andaza', preview: (units) => `Yeh mahine ke taqreeban ${units} units leta hai.`,
   },
+  scan: {
+    button: 'Photo se shamil karein', title: 'Photo se appliances shamil karein', choose: 'Photo lein ya chunein', tip: 'Appliance ya us ka label dikhayein. Ek photo mein kai cheezein ho sakti hain.', reading: 'Appliances dhoondi ja rahi hain',
+    check: 'Yeh check karein, aur roz ke asal ghante likhein.', fromLabel: 'Watts label se parhe', typical: 'Aam watts', none: 'Is photo mein koi appliance nahi mili. Qareeb se ya zyada roshni mein photo lein, ya khud likh dein.', failed: 'Yeh photo parhi nahi ja saki. Dobara koshish karein, ya khud likh dein.', badFile: 'Yeh file nahi khul saki. JPG ya PNG photo chunein.',
+    another: 'Doosri photo', manual: 'Khud likhein', add: (n) => `${n} shamil karein`, added: (n) => `${n} appliance shamil ho gayi.`, preview: (units) => `Sab mila kar mahine ke taqreeban ${units} units.`,
+    privacy: 'Appliance pehchan-ne ke liye photo Google Gemini ko bheji jati hai, aur Google isay apni services behtar karne mein istemal kar sakta hai. Bijli Buddy photo save nahi karta. Photo mein log ya kaghzaat na aane dein.',
+  },
   bill: {
     title: 'Bill ka andaza', intro: 'Apne numbers se agle bill ka andaza lagayein.', disclaimer: 'Yeh andaza hai, K-Electric ya kisi company ka official bill nahi. Tax, fixed charges, fuel adjustment aur tariff slab se asal raqam badal sakti hai.',
     calc: 'Bill ka hisaab', calcNote: 'Jo khana khali chhorein ge, us mein aap ka save kiya hua data lagega.', prevReading: 'Pichli meter reading', currReading: 'Abhi ki meter reading', daysBetween: 'Dono readings ke beech ke din', prevBill: 'Pichla bill (Rs)', prevUnits: 'Pichlay units', price: 'Fi unit rate (Rs)',

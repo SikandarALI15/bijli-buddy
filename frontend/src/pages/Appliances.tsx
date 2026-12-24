@@ -1,6 +1,7 @@
-import { Pencil, Plug, Plus, Trash2 } from 'lucide-react'
+import { Camera, Pencil, Plug, Plus, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { ApplianceIcon } from '../components/ApplianceIcon'
+import { PhotoScan } from '../components/PhotoScan'
 import {
   Badge, Button, Card, Confirm, Empty, ErrorState, IconButton, Modal, Notice, NumberField, PageHeader, PageSkeleton,
   SelectField, TextField,
@@ -95,13 +96,21 @@ export default function Appliances() {
   const list = useApi<ApplianceList>('/appliances')
   const reference = useApi<Reference>('/reference')
   const [editing, setEditing] = useState<Appliance | 'new'>()
+  const { data: ai } = useApi<{ gemini_configured: boolean }>('/assistant')
+  const [scanning, setScanning] = useState(false)
   const [deleting, setDeleting] = useState<Appliance>()
   const data = list.data
 
   if (!data || !reference.data) {
     return list.failed || reference.failed ? <ErrorState onRetry={() => { void list.reload(); void reference.reload() }} /> : <PageSkeleton />
   }
-  const addButton = <Button icon={Plus} onClick={() => setEditing('new')}>{t.appliances.add}</Button>
+  // Photo recognition needs a Gemini key on the server. Without one, only the form is offered.
+  const addButton = (
+    <div className="flex flex-wrap justify-center gap-2">
+      {ai?.gemini_configured && <Button icon={Camera} onClick={() => setScanning(true)}>{t.scan.button}</Button>}
+      <Button icon={Plus} variant={ai?.gemini_configured ? 'secondary' : 'primary'} onClick={() => setEditing('new')}>{t.appliances.add}</Button>
+    </div>
+  )
 
   return (
     <>
@@ -147,6 +156,10 @@ export default function Appliances() {
         {t.appliances.wattNote} <a className="text-brand-ink underline" href={reference.data.appliance_source_url} target="_blank" rel="noreferrer">{t.appliances.wattSource}</a>.
       </p>
 
+      {scanning && (
+        <PhotoScan onClose={() => { setScanning(false); void list.reload() }} onManual={() => { setScanning(false); setEditing('new') }}
+          onSaved={(count) => { setScanning(false); notify(t.scan.added(count)); void list.reload() }} />
+      )}
       {editing && (
         <ApplianceForm initial={editing === 'new' ? undefined : editing} reference={reference.data} onClose={() => setEditing(undefined)}
           onSaved={() => { setEditing(undefined); notify(t.common.saved); void list.reload() }} />

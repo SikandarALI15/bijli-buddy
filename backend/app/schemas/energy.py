@@ -28,6 +28,13 @@ class ApplianceIn(Schema):
         return self
 
 
+class PhotoIn(Schema):
+    """A photo as base64. The limit is about 6 MB before encoding."""
+
+    image_base64: Annotated[str, Field(min_length=100, max_length=8_400_000, pattern=r"^[A-Za-z0-9+/]+={0,2}$")]
+    mime_type: Literal["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]
+
+
 class ApplianceOut(OutSchema):
     id: int
     name: str

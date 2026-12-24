@@ -30,6 +30,7 @@ The user enters what they already know: appliances, a past bill and the number o
 |---|---|
 | Dashboard | Six summary cards, four charts, messages for today, and a meter showing how many units a day keep you under your limit |
 | Appliances | Add, edit and delete. Units, share and cost for each, with editable default wattages |
+| Add by photo | Photograph an appliance or its label. Google Gemini recognises it, and the user checks the rows before adding them. Shown only when a Gemini key is set |
 | Bill | Estimate from readings, past bills or a fixed price. Optional Time of Use rates with date and source |
 | Save | Suggestions with problem, action, reason, units, rupees and priority. Accept one and the appliance list updates. Undo any time |
 | What-if simulator | Move the hours, days or quantity sliders and see the result at once |
@@ -87,8 +88,9 @@ All optional. Copy `.env.example` to `.env` in the project folder.
 |---|---|
 | `DATABASE_URL` | PostgreSQL address. SQLite is used when empty |
 | `CORS_ORIGINS` | Frontend addresses allowed to call the API |
-| `GEMINI_API_KEY` | Turns on Gemini rewording. Kept on the server |
+| `GEMINI_API_KEY` | Turns on adding appliances by photo, and Gemini rewording in the assistant. Kept on the server |
 | `GEMINI_MODEL` | Gemini model name |
+| `GEMINI_FALLBACK_MODEL` | Second model for photos when the first is busy or over its quota |
 
 ## Demo
 
@@ -119,7 +121,7 @@ TEST_DATABASE_URL=postgresql://user:password@localhost:5432/empty_test_db pytest
 ## How AI was used
 
 - **Building:** the code, tests, documentation and pitch were written with Claude (Anthropic) through Claude Code, from the team's product brief. Claude also looked up the sources for the default wattages and peak hours.
-- **In the app:** the assistant can optionally use the Google Gemini API to reword answers. Gemini never calculates a number, and the app works without it.
+- **In the app:** with a Google Gemini API key, the app recognises appliances in a photo and rewords assistant answers. From a photo, Gemini reports the type, the count and a wattage only if it is printed on a label. Other wattages are the app's editable defaults, marked "Typical watts". Gemini never calculates units, rupees or savings, and the app works without it.
 - **Not AI:** savings suggestions are written rules. The forecast is a scikit-learn linear regression on the user's own bills.
 - **Demo data:** the sample home is invented.
 
@@ -130,4 +132,5 @@ TEST_DATABASE_URL=postgresql://user:password@localhost:5432/empty_test_db pytest
 - An appliance is assumed to draw its full wattage for the hours entered. ACs and refrigerators cycle on and off, so enter the hours they really run.
 - The forecast uses only the user's bills. It is not trained on national data and does not know the weather.
 - Tables are created automatically, but there are no database migrations yet.
+- Photo recognition can be wrong, so nothing is saved until the user has checked it. The photo goes to Google, whose free plan may use it to improve its services. Bijli Buddy does not store it.
 - The Gemini connection is tested with simulated replies, not with a live key.

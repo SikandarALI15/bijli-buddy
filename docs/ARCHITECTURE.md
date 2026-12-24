@@ -6,7 +6,7 @@ Browser (React)  ──  /api, JSON  ──►  FastAPI routes  ──►  Servi
    language                               ▼                    ▼
                                      SQLAlchemy          Pandas, Scikit-learn
                                           │
-                                   SQLite or PostgreSQL        Gemini (optional, wording only)
+                                   SQLite or PostgreSQL        Gemini (optional: photos, wording)
 ```
 
 Every number is calculated once, on the server. The frontend displays results and checks forms. The one exception is the small unit preview inside the appliance form.
@@ -80,6 +80,8 @@ Each month is predicted by a model that has not seen it (leave-one-out). The ave
 
 **Assistant** (`services/assistant.py`): rules find the topic and build the answer. If Gemini is configured, it receives only the question and that answer, and may reword it. A reply holding any number that is not in the calculated answer is discarded.
 
+**Photo recognition** (`services/photo_scan.py`): the browser shrinks the photo, which also removes its location data. The server sends it to Gemini, checks every returned field, and drops anything outside the allowed types and ranges. A wattage counts as "from label" only if Gemini read it in the photo. Otherwise the default for that type is used. The photo is neither stored nor logged.
+
 ## Sources for editable defaults
 
 - Wattages: [K-Electric appliance list](https://ke.com.pk/?p=2195). Tube light, iron and "other" are typical values.
@@ -93,4 +95,4 @@ Each month is predicted by a model that has not seen it (leave-one-out). The ave
 - Server errors are logged and hidden from users. Keys stay on the server.
 - Allowed web origins are listed explicitly.
 - No email, phone, address or meter number is collected.
-- There is no rate limiting. Add it at the host before a large public launch, above all if a Gemini key is set.
+- Photo recognition is limited to 15 photos an hour per workspace and 150 in total, counted in memory. Nothing else is rate limited, including the assistant, so add limits at the host before a large public launch.

@@ -47,6 +47,17 @@ export interface Appliance extends ApplianceInput {
   peak_basis: 'entered' | 'schedule' | 'assumed_even' | null
 }
 
+export interface ScannedAppliance {
+  category: string
+  name: string
+  wattage: number
+  /** "label" was read in the photo, "typical" is the app's editable default. */
+  wattage_source: 'label' | 'typical'
+  quantity: number
+  hours_per_day: number
+  days_per_month: number
+}
+
 export interface ApplianceList {
   items: Appliance[]
   total_kwh: number

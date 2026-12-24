@@ -1,9 +1,12 @@
 from fastapi import APIRouter, HTTPException, Response
 
-from app.api.deps import CurrentUser, Db, State, owned
+from app.api.deps import CurrentUser, Db, Language, State, owned
+from app.core.config import get_settings
+from app.core.i18n import pick
 from app.models import Appliance, User
-from app.schemas import ApplianceIn, ApplianceOut
+from app.schemas import ApplianceIn, ApplianceOut, PhotoIn
 from app.services.overview import HomeState, appliance_rows
+from app.services.photo_scan import ScanUnavailable, limiter, scan_photo
 from app.services.reference import reference_data
 
 router = APIRouter(prefix="/api", tags=["Appliances"])
@@ -43,6 +46,23 @@ def add_appliance(data: ApplianceIn, user: CurrentUser, db: Db):
     user.appliances.append(appliance)
     db.commit()
     return _one(user, appliance)
+
+
+@router.post("/appliances/scan")
+def scan_appliances(data: PhotoIn, user: CurrentUser, lang: Language):
+    """Recognise appliances in a photo. Nothing is saved, and the photo is not stored."""
+    settings = get_settings()
+    if not settings.gemini_api_key:
+        raise HTTPException(503, pick(lang, "Photo recognition is not switched on. Please add the appliance by hand.",
+                                      "Photo se pehchan abhi on nahi hai. Appliance khud likh dein."))
+    if not limiter.allow(user.id):
+        raise HTTPException(429, pick(lang, "Too many photos for now. Try again later, or add the appliance by hand.",
+                                      "Abhi bohat si photos ho gayi hain. Baad mein koshish karein, ya khud likh dein."))
+    try:
+        return {"items": scan_photo(data.image_base64, data.mime_type, lang, settings)}
+    except ScanUnavailable:
+        raise HTTPException(502, pick(lang, "We could not read this photo right now. Try again, or add the appliance by hand.",
+                                      "Yeh photo abhi parhi nahi ja saki. Dobara koshish karein, ya khud likh dein.")) from None
 
 
 @router.put("/appliances/{appliance_id}")
