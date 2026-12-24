@@ -11,9 +11,7 @@ services:
         fromDatabase:
           name: bijli-buddy-db
           property: connectionString
-      # Optional. Render asks for it once; leave it empty to use the built-in assistant.
-      - key: GEMINI_API_KEY
-        sync: false
+      # Optional: add GEMINI_API_KEY later under Environment in the Render dashboard.
 databases:
   - name: bijli-buddy-db
     plan: free

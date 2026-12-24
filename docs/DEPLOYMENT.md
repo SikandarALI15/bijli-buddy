@@ -15,7 +15,7 @@ Set `DATABASE_URL` to a PostgreSQL address on any host whose disk is temporary. 
 
 ### Render, with the included blueprint
 
-`render.yaml` describes the container and its database. In Render choose **New > Blueprint**, connect this repository and press **Apply**. Free services sleep after 15 minutes without visitors and take about a minute to wake. Free databases expire after 30 days ([Render's terms](https://render.com/docs/free)).
+`render.yaml` describes the container and its database. In Render choose **New > Blueprint**, connect this repository and press **Deploy Blueprint**. Free services sleep after 15 minutes without visitors and take about a minute to wake. Free databases expire after 30 days ([Render's terms](https://render.com/docs/free)).
 
 ### Google Cloud Run
 
