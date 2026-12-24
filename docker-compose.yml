@@ -1,0 +1,24 @@
+# docker compose up --build, then open http://localhost:8000
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      DATABASE_URL: postgresql://bijli:${POSTGRES_PASSWORD:-local-only}@db:5432/bijli_buddy
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: bijli
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
+      POSTGRES_DB: bijli_buddy
+    volumes: ["db-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bijli -d bijli_buddy"]
+      interval: 3s
+      retries: 20
+volumes:
+  db-data:

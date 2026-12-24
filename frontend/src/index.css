@@ -1,0 +1,122 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  color-scheme: light;
+  --bg: #f3f6fb;
+  --surface: #ffffff;
+  --raised: #f6f9fd;
+  --ink: #0b1630;
+  --muted: #53617b;
+  --line: #dfe7f2;
+  --brand: #1d6ff2;
+  --brand-ink: #1558c8;
+  --brand-soft: #e7f0fe;
+  --teal: #0d9488;
+  --good-ink: #0b6e4f;
+  --good-soft: #e2f6ee;
+  --warn: #e08600;
+  --warn-ink: #8a4b00;
+  --warn-soft: #fff3dc;
+  --bad-ink: #b3261e;
+  --bad-soft: #fdeceb;
+  --grid: #e6ecf5;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #091226;
+  --surface: #0f1b33;
+  --raised: #15233f;
+  --ink: #e9effb;
+  --muted: #9fadc9;
+  --line: #223352;
+  --brand: #3b82f6;
+  --brand-ink: #8ab6ff;
+  --brand-soft: #16294f;
+  --teal: #14a08f;
+  --good-ink: #5fd6ab;
+  --good-soft: #0d3230;
+  --warn: #d08413;
+  --warn-ink: #ffc56b;
+  --warn-soft: #3a2a10;
+  --bad-ink: #ff9b93;
+  --bad-soft: #3d1a20;
+  --grid: #1e2d4a;
+}
+
+@theme inline {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-teal: var(--teal);
+  --color-good-ink: var(--good-ink);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad-ink: var(--bad-ink);
+  --color-bad-soft: var(--bad-soft);
+  --color-navy: #0a1730;
+  --color-navy-2: #13244a;
+  --color-amber: #ffb020;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  input[type='range'] {
+    accent-color: var(--brand);
+  }
+  dialog::backdrop {
+    background: rgb(5 12 28 / 0.6);
+  }
+}
+
+@utility input {
+  @apply bg-surface text-ink border-line min-h-11 w-full rounded-lg border px-3 py-2 text-base sm:text-sm;
+  &[aria-invalid='true'] {
+    border-color: var(--bad-ink);
+  }
+}
+
+@utility enter {
+  animation: enter 0.28s ease-out;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
