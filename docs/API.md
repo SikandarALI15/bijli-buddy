@@ -15,6 +15,7 @@ Interactive documentation with every field is at `/docs` when the backend is run
 | POST | `/api/demo/reset` | Load a fresh copy of the synthetic Karachi household. |
 | GET | `/api/reference` | Editable default wattages and the reported peak-hour schedule, each with its source. |
 | GET | `/api/appliances` | List Appliances |
+| GET | `/api/appliances/alternatives` | Lower-power products sold in Pakistan for each saved appliance, with shop, price, saving and date checked |
 | POST | `/api/appliances` | Add Appliance |
 | PUT | `/api/appliances/{appliance_id}` | Update Appliance |
 | DELETE | `/api/appliances/{appliance_id}` | Delete Appliance |

@@ -113,6 +113,18 @@ export const en = {
     deleteTitle: (name: string) => `Delete ${name}?`, deleteNote: 'Its units will be removed from your estimates.', peakUse: (h: string) => `${h} peak hours a day`,
     assumedPeak: 'assumed', preview: (units: string) => `This uses about ${units} units a month.`,
   },
+  swap: {
+    details: 'Details and lower-power options', power: 'Power', voltage: 'Voltage', supply: '220 to 240 V, 50 Hz (standard home supply)', quantity: 'Quantity', units: 'Units a month', cost: 'Cost a month',
+    title: 'Same job, less electricity', price: 'Price', total: (n: number, sum: string) => `${n} pieces: ${sum}`, saves: 'Saves a month', payback: 'Pays for itself in', months: (n: number) => `about ${n} ${n === 1 ? 'month' : 'months'}`, years: (n: string) => `about ${n} years`,
+    overTen: 'more than 10 years',
+    longPayback: 'Buy this only when yours needs replacing. The saving alone takes long to cover the price.', watts: (now: string, next: string) => `${now} W now, ${next} W with this`,
+    buy: (shop: string) => `See at ${shop}`, inStock: 'In stock when checked', askStock: 'Confirm stock with the shop', noPrice: 'Add a bill to see rupees',
+    checked: (date: string) => `Prices and watts copied from each shop’s page on ${date}. They can change, so confirm before you buy. Savings are estimates from your own hours and price per unit. We earn nothing from these links.`,
+    reason: {
+      heating: 'This works by making heat, so a lower-watt model just takes longer. Using it for less time is what saves units.', not_found: 'We have not found a lower-power product with a confirmed price and wattage in Pakistan yet.',
+      size: 'Your AC looks larger than 1 ton. We have only confirmed a 1 ton model, which would not cool the same room.', already_low: 'Yours already uses as little power as the products we have confirmed.',
+    },
+  },
   scan: {
     button: 'Add by photo', title: 'Add appliances by photo', choose: 'Take or choose a photo', tip: 'Show the appliance or its label. One photo can hold several.', reading: 'Looking for appliances',
     check: 'Check these, and set the hours you really use them.', fromLabel: 'Watts read from label', typical: 'Typical watts', none: 'We could not find an appliance here. Go closer, use more light, or add it by hand.', failed: 'We could not read this photo. Try again, or add the appliance by hand.', badFile: 'This file could not be opened. Choose a JPG or PNG photo.',

@@ -9,6 +9,7 @@ from app.models import Appliance, User
 from app.schemas import ApplianceIn, ApplianceOut, PhotoIn
 from app.services.overview import HomeState, appliance_rows
 from app.services.photo_scan import ScanUnavailable, check_reading, limiter, read_document, scan_photo
+from app.services.products import alternatives
 from app.services.reference import reference_data
 
 router = APIRouter(prefix="/api", tags=["Appliances"])
@@ -38,6 +39,12 @@ def list_appliances(state: State):
         "total_cost": round(sum(costs)) if costs and all(c is not None for c in costs) else None,
         "price": state.price_info(),
     }
+
+
+@router.get("/appliances/alternatives")
+def list_alternatives(state: State, lang: Language):
+    """Lower-power products sold in Pakistan for each saved appliance, with shop, price and the date checked."""
+    return alternatives(state, lang)
 
 
 @router.post("/appliances", status_code=201)

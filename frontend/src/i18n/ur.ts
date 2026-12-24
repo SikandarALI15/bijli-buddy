@@ -91,6 +91,18 @@ export const ur: Dict = {
     wattNote: 'Default wattage andazay hain. Apni appliance ka label dekhein, kyun ke asal istemal model, umar aur mausam se badalta hai.', wattSource: 'Defaults K-Electric ki appliances ki list se', fridgeHint: 'Sirf woh ghante likhein jab motor chalti hai, aam taur par 8 se 12, poore 24 nahi.', acHint: 'AC beech mein rukta hai to poori wattage har waqt nahi leta. Agar aap ka AC aksar rukta hai to ghante kam likhein.',
     share: 'Hissa', cost: 'Mahana kharcha', usage: 'Istemal', empty: 'Abhi koi appliance nahi', emptyNote: 'Bari cheezon se shuru karein: AC, fridge, pankhay aur pani ki motor.', deleteTitle: (name) => `${name} delete karein?`, deleteNote: 'Is ke units aap ke andazay se nikal jayenge.', peakUse: (h) => `roz ${h} peak ghante`, assumedPeak: 'andaza', preview: (units) => `Yeh mahine ke taqreeban ${units} units leta hai.`,
   },
+  swap: {
+    details: 'Tafseel aur kam bijli wale products', power: 'Power', voltage: 'Voltage', supply: '220 se 240 V, 50 Hz (ghar ki aam supply)', quantity: 'Tadaad', units: 'Mahine ke units', cost: 'Mahine ka kharcha',
+    title: 'Wohi kaam, kam bijli', price: 'Qeemat', total: (n: number, sum: string) => `${n} adad: ${sum}`, saves: 'Mahine ki bachat', payback: 'Qeemat wapas', months: (n: number) => `taqreeban ${n} mahine mein`, years: (n: string) => `taqreeban ${n} saal mein`,
+    overTen: '10 saal se zyada mein',
+    longPayback: 'Yeh tab lein jab aap ka purana badalna ho. Sirf bachat se qeemat poori hone mein bohat waqt lagta hai.', watts: (now: string, next: string) => `Abhi ${now} W, is se ${next} W`,
+    buy: (shop: string) => `${shop} par dekhein`, inStock: 'Check karte waqt stock mein tha', askStock: 'Stock dukan se pooch lein', noPrice: 'Rupay dekhne ke liye bill likhein',
+    checked: (date: string) => `Qeemat aur watts ${date} ko har dukan ke page se liye gaye. Yeh badal sakte hain, khareedne se pehle pooch lein. Bachat aap ke apne ghanton aur unit ki qeemat se andaza hai. In links se humein kuch nahi milta.`,
+    reason: {
+      heating: 'Yeh garmi bana kar kaam karta hai, is liye kam watt wala sirf zyada waqt lega. Kam der chalane se hi units bachte hain.', not_found: 'Pakistan mein is ka kam bijli wala product, pakki qeemat aur watts ke sath, abhi nahi mila.',
+      size: 'Aap ka AC 1 ton se bara lagta hai. Humein sirf 1 ton wala pakka mila hai, jo wohi kamra thanda nahi karega.', already_low: 'Aap ka wala pehle hi utni kam bijli leta hai jitni hamare dekhe hue products.',
+    },
+  },
   scan: {
     button: 'Photo se shamil karein', title: 'Photo se appliances shamil karein', choose: 'Photo lein ya chunein', tip: 'Appliance ya us ka label dikhayein. Ek photo mein kai cheezein ho sakti hain.', reading: 'Appliances dhoondi ja rahi hain',
     check: 'Yeh check karein, aur roz ke asal ghante likhein.', fromLabel: 'Watts label se parhe', typical: 'Aam watts', none: 'Is photo mein koi appliance nahi mili. Qareeb se ya zyada roshni mein photo lein, ya khud likh dein.', failed: 'Yeh photo parhi nahi ja saki. Dobara koshish karein, ya khud likh dein.', badFile: 'Yeh file nahi khul saki. JPG ya PNG photo chunein.',

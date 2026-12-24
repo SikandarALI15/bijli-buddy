@@ -1,6 +1,7 @@
 import { Camera, Pencil, Plug, Plus, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { ApplianceIcon } from '../components/ApplianceIcon'
+import { ApplianceDetails } from '../components/ApplianceDetails'
 import { PhotoScan } from '../components/PhotoScan'
 import {
   Badge, Button, Card, Confirm, Empty, ErrorState, IconButton, Modal, Notice, NumberField, PageHeader, PageSkeleton,
@@ -9,7 +10,7 @@ import {
 import { useApp } from '../context/AppContext'
 import { useApi } from '../hooks/useApi'
 import { api } from '../services/api'
-import type { Appliance, ApplianceList, Reference } from '../services/types'
+import type { Alternatives, Appliance, ApplianceList, Reference } from '../services/types'
 import { clock, n0, n1, n2, pkr } from '../utils/format'
 import { checkNumber, hasErrors, toNumber } from '../utils/validate'
 
@@ -95,6 +96,8 @@ export default function Appliances() {
   const { t, notify, notifyError } = useApp()
   const list = useApi<ApplianceList>('/appliances')
   const reference = useApi<Reference>('/reference')
+  const swaps = useApi<Alternatives>('/appliances/alternatives')
+  const reload = () => { void list.reload(); void swaps.reload() }
   const [editing, setEditing] = useState<Appliance | 'new'>()
   const { data: ai } = useApi<{ gemini_configured: boolean }>('/assistant')
   const [scanning, setScanning] = useState(false)
@@ -147,6 +150,7 @@ export default function Appliances() {
                   <IconButton icon={Pencil} label={`${t.common.edit}: ${item.name}`} onClick={() => setEditing(item)} />
                   <IconButton icon={Trash2} label={`${t.common.delete}: ${item.name}`} onClick={() => setDeleting(item)} />
                 </div>
+                <ApplianceDetails item={item} swap={swaps.data?.items.find((row) => row.appliance_id === item.id)} checkedOn={swaps.data?.checked_on} />
               </li>
             ))}
           </ul>
@@ -157,12 +161,12 @@ export default function Appliances() {
       </p>
 
       {scanning && (
-        <PhotoScan onClose={() => { setScanning(false); void list.reload() }} onManual={() => { setScanning(false); setEditing('new') }}
-          onSaved={(count) => { setScanning(false); notify(t.scan.added(count)); void list.reload() }} />
+        <PhotoScan onClose={() => { setScanning(false); reload() }} onManual={() => { setScanning(false); setEditing('new') }}
+          onSaved={(count) => { setScanning(false); notify(t.scan.added(count)); reload() }} />
       )}
       {editing && (
         <ApplianceForm initial={editing === 'new' ? undefined : editing} reference={reference.data} onClose={() => setEditing(undefined)}
-          onSaved={() => { setEditing(undefined); notify(t.common.saved); void list.reload() }} />
+          onSaved={() => { setEditing(undefined); notify(t.common.saved); reload() }} />
       )}
       {deleting && (
         <Confirm title={t.appliances.deleteTitle(deleting.name)} note={t.appliances.deleteNote} action={t.common.delete} onClose={() => setDeleting(undefined)}
@@ -174,7 +178,7 @@ export default function Appliances() {
               notifyError(error)
             }
             setDeleting(undefined)
-            void list.reload()
+            reload()
           }} />
       )}
     </>

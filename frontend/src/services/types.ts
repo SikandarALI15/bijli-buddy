@@ -59,6 +59,26 @@ export interface ScannedAppliance {
   days_per_month: number
 }
 
+export interface Alternative {
+  name: string
+  watts: number
+  price_pkr: number
+  total_price: number
+  shop: string
+  url: string
+  in_stock: boolean | null
+  note: string
+  new_kwh: number
+  kwh_saved: number
+  pkr_saved: number | null
+  payback_months: number | null
+}
+
+export interface Alternatives {
+  items: { appliance_id: number; products: Alternative[]; reason: 'heating' | 'not_found' | 'size' | 'already_low' | null }[]
+  checked_on: string
+}
+
 export interface ApplianceList {
   items: Appliance[]
   total_kwh: number

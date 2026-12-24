@@ -34,6 +34,7 @@ The user enters what they already know: appliances, a past bill and the number o
 | 200 Unit Guard | Protected status from the last six bills, projected units, safe units a day, the bill at 200 beside 201, and months left to recover. Normal household meters only |
 | Dashboard | Six summary cards, four charts, messages for today, and a meter showing how many units a day keep you under your limit |
 | Appliances | Add, edit and delete. Units, share and cost for each, with editable default wattages |
+| Lower-power products | Under each appliance: its details, and real products sold in Pakistan that do the same job with fewer watts. Each has a price, shop link, date checked, monthly saving and payback time. Says so when none was found |
 | Add by photo | Photograph an appliance or its label. Google Gemini recognises it, and the user checks the rows before adding them. Shown only when a Gemini key is set |
 | Bill | Estimate from readings, past bills or a fixed price. Optional Time of Use rates with date and source |
 | Meter and bill photos | Gemini reads the meter number, or the units, amount and month on a bill. The user checks and saves. Shown only when a Gemini key is set |
@@ -141,6 +142,7 @@ TEST_DATABASE_URL=postgresql://user:password@localhost:5432/empty_test_db pytest
 - The month that crosses 200 is assumed to be billed fully at unprotected rates. Months without a saved bill are assumed to be at or under 200, and the app says so. Lifeline rates are not included.
 - Solar: export rates (Rs 25.32 old, Rs 8.13 new) come from [NEPRA's decision of 5 December 2026](https://nepra.org.pk/tariff/Tariff/Ex-WAPDA%20DISCOS/2026/TRF-100%20XWDISCOS%20PERIODIC%20ADJUSTMENT%203rd%20QUARTER%20OF%20CY%202026%2005-12-2026%2022908-25.pdf) and can be overridden. No published rule was found on how the 200 units are counted for homes with a solar agreement, so the 200 Unit Guard is off for them. Usual panel output covers five cities and is calculated, not measured. It has not been tested on real solar bills yet.
 - An appliance is assumed to draw its full wattage for the hours entered. ACs and refrigerators cycle on and off, so enter the hours they really run.
+- Lower-power products are a short list in `products.py`, copied by hand from shop pages on 25 December 2026: two fans, one 1 ton AC and one fridge. Prices do not update by themselves. Other appliances show that no confirmed product was found. The shown voltage is the standard home supply, not a reading.
 - The forecast uses only the user's bills. It is not trained on national data and does not know the weather.
 - Tables are created automatically, but there are no database migrations yet.
 - Photo recognition can be wrong, so nothing is saved until the user has checked it. The photo goes to Google, whose free plan may use it to improve its services. Bijli Buddy does not store it.
