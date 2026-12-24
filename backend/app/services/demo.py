@@ -11,35 +11,32 @@ from app.models import (
     Appliance, BatteryConfiguration, MeterReading, MonthlyBill, OutageRecord, SavingsSimulation, User,
 )
 from app.services import recommendations as recs
+from app.services.tariff import slab_bill
 
-AS_OF = date(2026, 9, 20)
+AS_OF = date(2026, 9, 10)
 FIRST_READING = date(2026, 6, 30)
-UNUSUAL_DAY = date(2026, 9, 18)
 SOURCE = "demo"
 
-# (first day of month, units, invented average price per unit)
+# Invented units. No month is over 200, so the home is protected when September starts.
 _BILLS = [
-    (date(2025, 3, 1), 318, 44.6), (date(2025, 4, 1), 442, 45.1), (date(2025, 5, 1), 588, 46.8),
-    (date(2025, 6, 1), 652, 47.5), (date(2025, 7, 1), 640, 47.4), (date(2025, 8, 1), 604, 47.0),
-    (date(2025, 9, 1), 572, 46.7), (date(2025, 10, 1), 486, 45.9), (date(2025, 11, 1), 324, 44.2),
-    (date(2025, 12, 1), 232, 42.9), (date(2026, 1, 1), 221, 42.8), (date(2026, 2, 1), 246, 43.5),
-    (date(2026, 3, 1), 336, 45.0), (date(2026, 4, 1), 458, 46.2), (date(2026, 5, 1), 606, 48.1),
-    (date(2026, 6, 1), 668, 48.9),
+    (date(2025, 3, 1), 142), (date(2025, 4, 1), 168), (date(2025, 5, 1), 188), (date(2025, 6, 1), 196),
+    (date(2025, 7, 1), 194), (date(2025, 8, 1), 191), (date(2025, 9, 1), 186), (date(2025, 10, 1), 171),
+    (date(2025, 11, 1), 138), (date(2025, 12, 1), 121), (date(2026, 1, 1), 118), (date(2026, 2, 1), 124),
+    (date(2026, 3, 1), 145), (date(2026, 4, 1), 172), (date(2026, 5, 1), 191), (date(2026, 6, 1), 198),
 ]
-_READING_BILL_RATES = {date(2026, 7, 1): 48.7, date(2026, 8, 1): 48.4}
+SANCTIONED_LOAD_KW = 2.0
+# Invented share for taxes and adjustments, so a bill is a little above its base amount.
+_TAX_FACTOR = 1.22
+# 1 to 10 September: 71.3 units, a pace of 214 for the month. The 8th is unusually high.
+_SEPTEMBER = [6.6, 6.8, 6.5, 6.9, 6.7, 7.2, 6.6, 10.9, 6.6, 6.5]
 
 
 def _daily_use() -> list[tuple[date, float]]:
     """Daily units from 1 July to the snapshot date. Seeded, so every run is identical."""
     rng = np.random.default_rng(2026)
-    base = {7: 21.0, 8: 20.0, 9: 19.2}
-    rows, day = [], FIRST_READING + timedelta(days=1)
-    while day <= AS_OF:
-        weekend = 1.6 if day.weekday() == 6 else 0.0
-        value = base[day.month] + weekend + float(rng.normal(0, 1.0))
-        rows.append((day, 31.4 if day == UNUSUAL_DAY else round(value, 1)))
-        day += timedelta(days=1)
-    return rows
+    summer = [FIRST_READING + timedelta(days=offset) for offset in range(1, 63)]
+    rows = [(day, round(6.2 + float(rng.normal(0, 0.25)), 1)) for day in summer]
+    return rows + [(date(2026, 9, index), units) for index, units in enumerate(_SEPTEMBER, start=1)]
 
 
 def load_demo(db: Session, user: User) -> None:
@@ -49,20 +46,21 @@ def load_demo(db: Session, user: User) -> None:
     profile.city, profile.provider, profile.account_type = "Karachi", "K-Electric", "household"
     profile.people, profile.meter_type, profile.billing_type = 6, "single_phase", "normal"
     profile.savings_goal_percent, profile.onboarded = 10.0, True
-    tariff.unit_limit, tariff.cycle_start_day = 550, 1
+    profile.sanctioned_load_kw = SANCTIONED_LOAD_KW
+    tariff.unit_limit, tariff.cycle_start_day = 200, 1
 
     # Two changes below are adopted through the real engine, so they start at their "before" values.
     user.appliances.extend(
         Appliance(name=name, category=category, wattage=watts, quantity=quantity, hours_per_day=hours,
                   days_per_month=days, start_time=start, source=SOURCE)
         for name, category, watts, quantity, hours, days, start in [
-            ("Bedroom AC", "ac", 1500, 1, 8, 28, time(22, 0)),
-            ("Ceiling fans", "ceiling_fan", 80, 4, 12, 30, None),
-            ("Refrigerator", "refrigerator", 150, 1, 10, 30, None),
-            ("LED lights", "led_bulb", 15, 8, 6, 30, time(18, 30)),
-            ("Water motor", "water_motor", 750, 1, 2, 30, time(7, 0)),
-            ("Electric iron", "iron", 1000, 1, 0.5, 20, time(19, 0)),
-            ("Television", "television", 100, 1, 5, 30, time(19, 0)),
+            ("Bedroom AC", "ac", 1100, 1, 4, 27, time(22, 0)),
+            ("Ceiling fans", "ceiling_fan", 80, 2, 10, 30, None),
+            ("Refrigerator", "refrigerator", 150, 1, 7, 30, None),
+            ("LED lights", "led_bulb", 15, 4, 5, 30, time(18, 30)),
+            ("Water motor", "water_motor", 500, 1, 1, 30, time(7, 0)),
+            ("Electric iron", "iron", 1000, 1, 0.2, 15, time(19, 0)),
+            ("Television", "television", 60, 1, 4, 30, time(19, 0)),
         ]
     )
 
@@ -73,12 +71,14 @@ def load_demo(db: Session, user: User) -> None:
         total_by_month[day.replace(day=1)] = total_by_month.get(day.replace(day=1), 0) + units
         user.readings.append(MeterReading(reading_date=day, reading_kwh=reading, source=SOURCE))
 
-    bills = [(month, float(units), rate) for month, units, rate in _BILLS]
-    bills += [(month, round(total_by_month[month]), rate) for month, rate in _READING_BILL_RATES.items()]
-    user.bills.extend(MonthlyBill(month=m, units=u, amount_pkr=round(u * r), source=SOURCE) for m, u, r in bills)
+    bills = _BILLS + [(month, round(total_by_month[month])) for month in (date(2026, 7, 1), date(2026, 8, 1))]
+    user.bills.extend(
+        MonthlyBill(month=month, units=float(units), source=SOURCE,
+                    amount_pkr=round(slab_bill(units, True, SANCTIONED_LOAD_KW).total * _TAX_FACTOR))
+        for month, units in bills)
     db.flush()
 
-    for code, acted_on in (("led_upgrade", date(2026, 9, 5)), ("motor_hours", date(2026, 9, 12))):
+    for code, acted_on in (("led_upgrade", date(2026, 9, 2)), ("motor_hours", date(2026, 9, 5))):
         suggestion = next(s for s in recs.open_suggestions(user) if s.code == code)
         recs.record(user, suggestion, "adopted", acted_on)
         db.flush()
@@ -96,10 +96,10 @@ def load_demo(db: Session, user: User) -> None:
         OutageRecord(outage_date=day, area="Gulshan-e-Iqbal", start_time=start, end_time=end,
                      duration_minutes=minutes, source=SOURCE)
         for day, start, end, minutes in [
-            (date(2026, 9, 16), time(14, 0), time(16, 0), 120), (date(2026, 9, 17), time(20, 30), time(22, 0), 90),
-            (date(2026, 9, 19), time(14, 0), time(16, 30), 150),
+            (date(2026, 9, 6), time(14, 0), time(16, 0), 120), (date(2026, 9, 7), time(20, 30), time(22, 0), 90),
+            (date(2026, 9, 9), time(14, 0), time(16, 30), 150),
         ]
     )
     user.simulations.append(SavingsSimulation(
-        appliance_name="Bedroom AC", current_hours=8, new_hours=6, current_kwh=336, new_kwh=252, kwh_saved=84,
-        pkr_saved=round(84 * _READING_BILL_RATES[date(2026, 8, 1)])))
+        appliance_name="Bedroom AC", current_hours=4, new_hours=3, current_kwh=118.8, new_kwh=89.1, kwh_saved=29.7,
+        pkr_saved=round(29.7 * user.bills[-1].amount_pkr / user.bills[-1].units)))

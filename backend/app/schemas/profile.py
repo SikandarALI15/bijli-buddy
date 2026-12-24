@@ -23,6 +23,7 @@ class ProfileIn(Schema):
     billing_type: BillingType = "normal"
     previous_units: Units | None = None
     previous_bill_pkr: Money | None = None
+    sanctioned_load_kw: Annotated[float, Field(gt=0, le=500)] | None = None
     savings_goal_percent: Annotated[float, Field(ge=1, le=60)] = 10.0
 
 
@@ -36,6 +37,7 @@ class ProfileOut(OutSchema):
     billing_type: str
     previous_units: float | None
     previous_bill_pkr: float | None
+    sanctioned_load_kw: float | None
     savings_goal_percent: float
     onboarded: bool
     is_demo: bool

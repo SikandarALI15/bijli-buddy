@@ -2,7 +2,7 @@ import { Check, Leaf, PiggyBank, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Simulator } from '../components/Simulator'
-import { Badge, Button, buttonClass, Card, Empty, ErrorState, PageHeader, PageSkeleton, Tabs } from '../components/ui'
+import { Badge, Button, buttonClass, Card, Empty, ErrorState, Notice, PageHeader, PageSkeleton, Tabs } from '../components/ui'
 import { useApp } from '../context/AppContext'
 import { useApi } from '../hooks/useApi'
 import { api } from '../services/api'
@@ -11,7 +11,7 @@ import { day, n0, n1, pkr } from '../utils/format'
 
 const PRIORITY_TONE = { high: 'critical', medium: 'warning', low: 'info' } as const
 
-function SuggestionCard({ item, onDecide }: { item: Suggestion; onDecide: (action: 'adopt' | 'dismiss') => Promise<void> }) {
+function SuggestionCard({ item, willCross, onDecide }: { item: Suggestion; willCross: boolean; onDecide: (action: 'adopt' | 'dismiss') => Promise<void> }) {
   const { t } = useApp()
   const [busy, setBusy] = useState<'adopt' | 'dismiss'>()
   const decide = async (action: 'adopt' | 'dismiss') => {
@@ -26,12 +26,19 @@ function SuggestionCard({ item, onDecide }: { item: Suggestion; onDecide: (actio
           <div className="mb-2 flex flex-wrap gap-1.5">
             <Badge tone={PRIORITY_TONE[item.priority]}>{t.save.priority[item.priority]}</Badge>
             <Badge tone="plain">{t.save.kind[item.kind]}</Badge>
+            {willCross && item.guard?.keeps_under && <Badge tone="good">{t.guard.keepsUnder}</Badge>}
           </div>
           <h2 className="text-lg leading-snug font-semibold">{item.title}</h2>
           <p className="mt-1">{item.action}</p>
+          {willCross && item.guard && <p className="text-muted mt-1 text-sm">{t.guard.cut(n0(item.guard.units_after), pkr(item.guard.bill_now), pkr(item.guard.bill_after))}</p>}
         </div>
         <div className="sm:min-w-32 sm:text-right">
-          {item.kwh_saved === null ? <p className="text-muted text-sm">{t.save.noFigure}</p> : (
+          {item.guard?.keeps_under && willCross ? (
+            <>
+              <p className="text-2xl font-bold tabular-nums">{pkr(item.guard.bill_saving)}</p>
+              <p className="text-muted text-sm">{t.guard.cycleSaving}</p>
+            </>
+          ) : item.kwh_saved === null ? <p className="text-muted text-sm">{t.save.noFigure}</p> : (
             <>
               <p className="text-2xl font-bold tabular-nums">{item.pkr_saved === null ? `${n1(item.kwh_saved)} ${t.common.units}` : pkr(item.pkr_saved)}</p>
               <p className="text-muted text-sm">{item.pkr_saved !== null && item.kwh_saved > 0 && `${n1(item.kwh_saved)} ${t.common.units} `}{t.common.perMonth}</p>
@@ -59,7 +66,8 @@ function Suggestions() {
   if (!data.has_appliances) {
     return <Card><Empty icon={PiggyBank} title={t.save.empty} note={t.save.emptyNote} action={<Link to="/appliances" className={buttonClass()}>{t.appliances.add}</Link>} /></Card>
   }
-  const { expected_savings: savings, progress } = data
+  const { expected_savings: savings, progress, plan } = data
+  const willCross = data.guard.applies && data.guard.will_cross
 
   async function decide(item: Suggestion, action: 'adopt' | 'dismiss') {
     try {
@@ -87,8 +95,8 @@ function Suggestions() {
       <section className="bg-navy grid gap-6 rounded-2xl p-5 text-white sm:grid-cols-2 sm:p-6">
         <div>
           <h2 className="text-sm text-[#b4c2de]">{t.save.total}</h2>
-          <p className="mt-1 text-4xl font-bold tracking-tight tabular-nums">{savings.pkr === null ? `${n1(savings.kwh)} ${t.common.units}` : pkr(savings.pkr)} <span className="text-base font-medium text-[#b4c2de]">{t.common.perMonth}</span></p>
-          <p className="mt-2 text-sm text-[#b4c2de]">{t.save.totalNote}</p>
+          <p className="mt-1 text-4xl font-bold tracking-tight tabular-nums">{plan?.keeps_under ? pkr(plan.bill_saving) : savings.pkr === null ? `${n1(savings.kwh)} ${t.common.units}` : pkr(savings.pkr)} <span className="text-base font-medium text-[#b4c2de]">{plan?.keeps_under ? '' : t.common.perMonth}</span></p>
+          <p className="mt-2 text-sm text-[#b4c2de]">{plan?.keeps_under ? t.guard.planNote : t.save.totalNote}</p>
         </div>
         <div className="self-center">
           <div className="flex justify-between text-sm"><span>{t.save.goal(n0(progress.goal_percent))}</span><b className="tabular-nums">{progress.percent}%</b></div>
@@ -97,8 +105,13 @@ function Suggestions() {
         </div>
       </section>
 
+      {plan && (
+        <Notice tone={plan.keeps_under ? 'good' : 'warning'}>
+          <b>{plan.keeps_under ? t.guard.plan(n0(plan.units_after)) : t.guard.planShort(n0(plan.units_after))}</b> {plan.titles.join(' + ')}. {t.guard.planBill(pkr(plan.bill_now), pkr(plan.bill_after))}
+        </Notice>
+      )}
       {data.items.length === 0 && <Card><Empty icon={Leaf} title={t.save.allDone} note={t.save.allDoneNote} /></Card>}
-      {data.items.map((item) => <SuggestionCard key={item.key} item={item} onDecide={(action) => decide(item, action)} />)}
+      {data.items.map((item) => <SuggestionCard key={item.key} item={item} willCross={willCross} onDecide={(action) => decide(item, action)} />)}
 
       {data.history.length > 0 && (
         <Card title={t.save.history}>

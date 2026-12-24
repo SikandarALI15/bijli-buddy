@@ -179,6 +179,39 @@ def _battery(state: HomeState, lang: Lang) -> str:
 
 
 def _limit(state: HomeState, lang: Lang) -> str:
+    guard, watch = state.guard, state.unit_watch
+    if not guard["applies"]:
+        return _own_limit(state, lang)
+    at, over = guard["at_200"], guard["at_201"]
+    lines = []
+    if watch:
+        lines.append(pick(
+            lang, f"You have used about {num(watch['used_kwh'])} units and are heading for {num(guard['projected'])}, a base bill of about Rs {num(guard['bill']['total'])}.",
+            f"Aap taqreeban {num(watch['used_kwh'])} units chala chuke hain aur {num(guard['projected'])} tak ja rahe hain. Base bill taqreeban {num(guard['bill']['total'])} rupay hoga."))
+        if guard["units_left"] and guard["safe_per_day"] is not None:
+            lines.append(pick(
+                lang, f"Stay under {num(guard['safe_per_day'], 1)} units a day for the next {guard['days_remaining']} days to finish within 200.",
+                f"200 ke andar rehne ke liye agle {guard['days_remaining']} din roz {num(guard['safe_per_day'], 1)} units se kam chalayein."))
+    lines.append(pick(
+        lang, f"At 200 units the base bill is about Rs {num(at['total'])}. At 201 it is about Rs {num(over['total'])}.",
+        f"200 units par base bill taqreeban {num(at['total'])} rupay hai. 201 par taqreeban {num(over['total'])} rupay."))
+    plan = state.cuts["plan"]
+    if plan and plan["keeps_under"]:
+        names = ", ".join(recs.title_for(item.code, item.appliance.name, lang) for item in plan["items"])
+        lines.append(pick(lang, f"{names}: this brings you to about {num(plan['units_after'])} units.",
+                          f"{names}: is se aap taqreeban {num(plan['units_after'])} units par aa jayenge."))
+    if guard["recovery_months"]:
+        lines.append(pick(
+            lang, f"Your home is unprotected now. Finish {guard['recovery_months']} months at or under 200, counting this one, to become protected again.",
+            f"Aap ka ghar abhi unprotected hai. Dobara protected hone ke liye is mahine samet {guard['recovery_months']} mahine 200 ya us se kam par khatam karein."))
+    elif guard["protected"]:
+        lines.append(pick(lang, "Your home counts as protected, from the bills you saved. Crossing 200 removes that for 6 months.",
+                          "Aap ke save kiye hue bills ke mutabiq ghar protected hai. 200 paar karne par yeh 6 mahine ke liye khatam ho jata hai."))
+    lines.append(pick(lang, "Taxes, duty and fuel adjustments are not included.", "Tax, duty aur fuel adjustment shamil nahi."))
+    return "\n\n".join(lines)
+
+
+def _own_limit(state: HomeState, lang: Lang) -> str:
     watch = state.unit_watch
     if not watch:
         return _need(lang, "Add two meter readings from this billing cycle.", "Is billing cycle ki do meter readings likhein.")

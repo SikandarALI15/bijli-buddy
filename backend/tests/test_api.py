@@ -2,6 +2,10 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
+from sqlalchemy import inspect, text
+from sqlalchemy.pool import StaticPool
+
+from app.core.database import Base, add_missing_columns, build_engine
 
 from app.services import usage_history
 
@@ -176,7 +180,7 @@ def test_every_saving_matches_the_formula(demo):
         else:
             assert 0 < item["kwh_saved"] < kwh[item["appliance_id"]]
     ac_hours = next(item for item in data["items"] if item["code"] == "ac_hours")
-    assert ac_hours["kwh_saved"] == 84  # 1500 W x 2 h x 28 days
+    assert ac_hours["kwh_saved"] == 29.7  # 1100 W x 1 h x 27 days
 
 
 def test_expected_savings_counts_each_appliance_once(demo):
@@ -253,6 +257,35 @@ def test_demo_fills_every_screen(demo):
     assert set(sources) == {"demo"}
 
 
+def test_demo_tells_the_200_unit_story(demo):
+    guard = demo.get("/api/dashboard").json()["guard"]
+    assert guard["protected"] and guard["projected"] == 214 and guard["will_cross"]
+    assert (guard["at_200"]["total"], guard["at_201"]["total"], guard["bill"]["total"]) == (2955, 7353, 7783)
+    data = demo.get("/api/recommendations").json()
+    first = data["items"][0]
+    assert first["code"] == "ac_hours" and data["plan"]["titles"] == [first["title"]]
+    assert first["guard"] == {"units_after": 194, "bill_now": 7783, "bill_after": 2890, "bill_saving": 4893, "keeps_under": True}
+    answer = demo.post("/api/assistant", json={"question": "Will I cross 200 units?"}).json()["answer"]
+    assert "214" in answer and "7,353" in answer and "2,955" in answer
+
+
+def test_guard_skips_time_of_use_and_business(client):
+    for change, reason in (({"billing_type": "tou"}, "tou"), ({"account_type": "business"}, "business")):
+        client.put("/api/profile", json={"previous_units": 190, "previous_bill_pkr": 3500} | change)
+        data = client.get("/api/dashboard").json()
+        assert data["guard"] == {"applies": False, "reason": reason} and data["price"]["rate"] is not None
+
+
+def test_new_columns_are_added_to_an_old_database():
+    engine = build_engine("sqlite://", poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    with engine.begin() as connection:
+        connection.execute(text("ALTER TABLE household_profiles DROP COLUMN sanctioned_load_kw"))
+    add_missing_columns(engine)
+    add_missing_columns(engine)  # safe to run on every start
+    assert "sanctioned_load_kw" in {column["name"] for column in inspect(engine).get_columns("household_profiles")}
+
+
 def test_demo_reset_is_repeatable(demo):
     first = demo.get("/api/dashboard").json()
     demo.delete(f"/api/appliances/{demo.get('/api/appliances').json()['items'][0]['id']}")
@@ -269,8 +302,8 @@ def test_demo_does_not_overwrite_real_entries(client, ac):
 
 def test_demo_clock_moves_with_a_new_reading(demo):
     last = demo.get("/api/readings").json()[0]["reading_kwh"]
-    assert demo.post("/api/readings", json={"reading_date": "2026-09-21", "reading_kwh": last + 18}).status_code == 201
-    assert demo.get("/api/dashboard").json()["as_of"] == "2026-09-21"
+    assert demo.post("/api/readings", json={"reading_date": "2026-09-11", "reading_kwh": last + 7}).status_code == 201
+    assert demo.get("/api/dashboard").json()["as_of"] == "2026-09-11"
 
 
 def test_erase_everything(demo):

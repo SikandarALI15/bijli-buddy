@@ -26,11 +26,11 @@ export const en = {
   },
   welcome: {
     title: 'Know your bijli bill before it arrives',
-    intro: 'Bijli Buddy shows where your units go, what you can save, and how long your battery will last in load-shedding. No smart meter needed.',
+    intro: 'In a protected 2 kW home, 200 units cost about Rs 2,955 before tax. Unit 201 makes it Rs 7,353. Bijli Buddy warns you while you can still stop at 200. All you need is your meter and your phone.',
     own: 'Start with my home', continue: 'Continue with my home', demoNote: 'The demo uses made-up data. Your own entries stay separate.',
     points: [
       ['See what uses the most', 'Add your AC, fans and fridge. Get units and rupees for each one.'],
-      ['Stay under your limit', 'Type your meter reading. Know how many units a day are safe.'],
+      ['Stay under 200', 'Type your meter reading. Know how many units a day are safe.'],
       ['Plan for load-shedding', 'Check how long your UPS runs, and what to switch off first.'],
     ],
     sample: 'Sample meter',
@@ -45,7 +45,7 @@ export const en = {
     name: 'Your name', city: 'City', provider: 'Electricity company', account: 'Account type', household: 'Household', business: 'Small business',
     people: 'People at home', meter: 'Meter type', single_phase: 'Single phase', three_phase: 'Three phase', billing: 'Billing type',
     normal: 'Normal', tou: 'Time of Use (peak and off-peak)', touHint: 'Your bill shows separate peak and off-peak units if this applies. Add the rates later on the Bill page.',
-    prevUnits: 'Units on last bill', prevBill: 'Amount of last bill (Rs)', goal: 'Savings goal (%)', other: 'Other', choose: 'Choose',
+    load: 'Sanctioned load (kW)', loadHint: 'Printed on your bill. Used for fixed charges.', prevUnits: 'Units on last bill', prevBill: 'Amount of last bill (Rs)', goal: 'Savings goal (%)', other: 'Other', choose: 'Choose',
   },
   dashboard: {
     hello: (name: string | null) => (name ? `Assalam-o-Alaikum, ${name}` : 'Your electricity at a glance'),
@@ -77,6 +77,15 @@ export const en = {
     safeDay: 'Safe units a day', nowDay: 'Your units a day', daysLeft: 'Days left', partial: 'Partly estimated: your readings started mid-cycle.',
     empty: 'Start your meter', emptyNote: 'Type the number on your meter today, and again tomorrow. We will show how many units a day keep you under your limit.',
     addReading: 'Add meter reading', changeLimit: 'Change limit',
+  },
+  guard: {
+    at: (units: string) => `Bill at ${units} units`, protected: 'Protected home', assumed: (n: number) => `Protected, from ${n} of 6 bills`, unprotected: 'Unprotected home', highLoad: 'Unprotected: 5 kW load or more',
+    left: (n: string) => `${n} units left before 200`, crossed: 'You have crossed 200 units', jump: (rs: string) => `One more unit after 200 costs ${rs} extra.`, heading: (units: string, rs: string) => `At your pace: ${units} units, about ${rs}.`,
+    recovery: (n: number) => `Finish ${n} ${n === 1 ? 'month' : 'months'} at or under 200, counting this one, to become protected again.`,
+    noLoad: 'Fixed charges not included. Add your sanctioned load in Settings.', load: (kw: string) => `For a ${kw} kW load, February 2026 rates.`, excluded: 'Base estimate: GST, duty, fuel (FCA) and quarterly (QTA) adjustments can change the final bill.',
+    slabBill: (rs: string) => `Slab estimate: ${rs}`, keepsUnder: 'Keeps you under 200', cycleSaving: 'off this cycle’s base bill', cut: (units: string, now: string, after: string) => `This cycle ends near ${units} units. Base bill ${now} becomes ${after}.`,
+    planNote: 'Off this cycle’s base bill, by finishing under 200 units.',
+    plan: (units: string) => `You can still finish near ${units} units.`, planShort: (units: string) => `Free changes bring you to about ${units} units, still over 200.`, planBill: (now: string, after: string) => `Base bill ${now} becomes ${after}.`,
   },
   appliances: {
     title: 'Appliances', intro: 'See the units and cost of everything you run.', add: 'Add appliance', editTitle: 'Edit appliance', quick: 'Pick an appliance',

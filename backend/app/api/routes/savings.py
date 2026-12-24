@@ -15,10 +15,15 @@ router = APIRouter(prefix="/api", tags=["Savings and assistant"])
 @router.get("/recommendations")
 def list_recommendations(state: State, lang: Language):
     """Open suggestions computed from the current appliance list, plus past decisions."""
+    plan = state.cuts["plan"]
     history = sorted(state.user.recommendations, key=lambda row: row.id, reverse=True)
     return {
-        "items": [recs.serialize(item, state.appliance_kwh, lang) for item in state.suggestions],
+        "items": [recs.serialize(item, state.appliance_kwh, lang, state.cuts)
+                  for item in recs.rank_for_guard(state.suggestions, state.cuts)],
         "history": [recs.serialize_history(row, lang) for row in history],
+        "guard": state.guard,
+        "plan": {name: value for name, value in plan.items() if name != "items"}
+        | {"titles": [recs.title_for(item.code, item.appliance.name, lang) for item in plan["items"]]} if plan else None,
         "expected_savings": recs.expected_savings(state.suggestions),
         "progress": progress(state),
         "has_appliances": bool(state.user.appliances),

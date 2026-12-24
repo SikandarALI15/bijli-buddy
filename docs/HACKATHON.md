@@ -1,86 +1,88 @@
 # Hackathon material
 
-Demo figures below come from the built-in sample home. Call them sample figures when presenting.
+Track: **Bijli Buddy, Energy Solutions**. Figures below come from the built-in sample home: 2 kW sanctioned load, protected, six months at or under 200 units. Call them sample figures when presenting. All bill figures are **base estimates**: energy and fixed charges only, without GST, duty, FCA, QTA or surcharges.
 
 ## A. Project description
 
-Bijli Buddy is a web app that helps Pakistani homes and small shops understand their electricity before the bill arrives. Users enter their appliances, a past bill and a meter reading. They get units and rupees for each appliance, a safe daily limit, savings they can act on, a forecast for next month and a load-shedding battery plan. It needs no hardware and works in English and Roman Urdu.
+Bijli Buddy is a 200 Unit Guard for Pakistani homes. A protected home that uses 201 units instead of 200 sees its base bill jump from about Rs 2,955 to Rs 7,353. The app reads the meter pace, warns while there are still days left, and shows which change keeps the home under 200. It needs no hardware and works in English and Roman Urdu.
 
 ## B. Problem statement
 
-Pakistani households face high electricity bills but see their usage only once a month, when it is too late to change it. The bill does not show which appliance caused it, and general advice does not say what a change is worth. Load-shedding adds a second question: how long will the battery last? Smart meters could help, but many families cannot buy extra hardware. They need a clear answer from what they already have: a bill, a meter and a phone.
+Residential electricity in Pakistan has a cliff at 200 units. A home that stayed at or under 200 for six months is protected and pays Rs 10.54 and Rs 13.01 a unit. One unit more, and every unit is billed at Rs 33.10. The home also loses its protected rates for six months. More than 8.8 million consumers lost protected status in the past year ([ARY News, December 2026](https://arynews.tv/over-8-8-million-electricity-consumers-lose-protected-tariff-status)). Families learn about it from the bill, when it is too late.
 
 ## C. Five key innovations
 
-1. **A daily limit, not a monthly surprise.** One meter reading shows how many units a day keep you under your own limit.
-2. **Savings you can check.** Each suggestion is a specific change to your appliance, with units and rupees from one simple formula. Accept it and your estimate updates.
-3. **A forecast that admits its error.** The model is tested on months it has not seen, and shows its typical miss and reliability.
-4. **An assistant that cannot invent savings.** The server does the arithmetic. A Gemini reply with any new number is rejected.
-5. **Bills and load-shedding together, in Roman Urdu.** The same appliance list serves savings and battery planning.
+1. **A warning before the cliff.** Meter readings become a projection for the cycle, units left before 200, and safe units a day.
+2. **The whole bill, not an average.** The app shows the bill at 200 beside the bill at 201, from the official slab rates.
+3. **Cuts ranked by one question: does this keep me under 200?** Each change is priced on the whole bill, counting only the days left.
+4. **Recovery tracking.** If a past month crossed 200, the app shows how many months remain until the home is protected again.
+5. **AI that reads but never calculates.** Gemini reads photos and rewords answers. Every rupee comes from tested code.
 
 ## D. Technical architecture
 
-A React and TypeScript frontend calls a FastAPI backend. All calculations are in separate Python services, so each number has one source and is tested. SQLAlchemy stores data in SQLite or PostgreSQL. Scikit-learn runs a linear regression on the user's own bills, with a yearly cycle after 12 months. Robust statistics flag unusual days. Gemini is optional: it recognises appliances in photos and rewords answers, but calculates nothing. Everything ships as one Docker image.
+A React and TypeScript frontend calls a FastAPI backend. `tariff.py` holds the slab rates, protected status and the 200-unit comparison. `usage_history.py` turns meter readings into a projection. `recommendations.py` prices each change. SQLAlchemy stores data in SQLite or PostgreSQL, and scikit-learn forecasts the next month from the user's own bills. Gemini is optional. Everything ships as one Docker image.
 
 ## E. 90-second pitch
 
-> In Pakistan, you find out what your electricity cost after you have already used it.
+> In a protected home, 200 units of electricity cost about 2,955 rupees before tax. Unit number 201 makes it 7,353.
 >
-> The bill gives you one big number. It does not say it was the AC. It does not say what to change.
+> One unit. 4,398 rupees. And the home loses its protected rate for six months.
 >
-> This is Bijli Buddy. You need no smart meter and no new device. You need your last bill, your meter and your phone.
+> The meter outside does not warn you. The bill tells you after it has happened. More than 88 lakh consumers lost their protected status in the past year.
 >
-> Type the number on your meter. Bijli Buddy tells you: at this pace you will finish at 600 units. Stay under 15 a day, and you finish inside your limit. That is a warning while you can still act.
+> This is Bijli Buddy, a 200 Unit Guard. You need no smart meter and no new device. Type the number on your meter.
 >
-> Then it shows why. In our sample home, the AC is 59% of the units. Two hours less a day saves 84 units, about 4,000 rupees a month. We did not make that number up. It is the AC's wattage, times the hours, times the family's own price per unit.
+> In our sample home, ten days have passed and 71 units are used. That looks safe. It is not. At this pace the month ends at 214 units, and a bill near 7,783.
 >
-> When the power goes, the same app tells you how long your battery lasts, and what to switch off first.
+> So the app says what to do. Run the bedroom AC one hour less a day. The month ends near 194. The home stays protected, and the base bill is about 2,890.
 >
-> It forecasts next month and tells you how wrong it might be. It answers questions in Roman Urdu. And our AI is not allowed to invent a number.
+> These numbers are not from a chatbot. They come from the published slab rates and the family's own meter. Gemini can read a photo and explain an answer in Roman Urdu, but it is not allowed to invent a number.
 >
-> Bijli Buddy. Save electricity. Reduce bills. Stay prepared.
+> Bijli Buddy. A warning before the bill arrives.
 
 ## F. Two-minute live demo
 
-Before you start: load the demo once, press **Reset demo**, and close other tabs.
+Before you start: open the site a minute early, because the free server sleeps. Load the demo once, press **Reset demo**, and close other tabs.
 
 | Time | Do | Say |
 |---|---|---|
-| 0:00 | First screen. Press **Load Interactive Demo** | "This is a made-up Karachi home. Everything is marked as sample data." |
-| 0:10 | Dashboard. Point to the meter | "400 units used, heading for 600, and the limit is 550. The safe figure is 15 a day." |
-| 0:25 | Point to the 18 September message | "It noticed one day 61% above normal, and explains why it was flagged." |
-| 0:35 | **Save**, then **What-if simulator** | "The AC runs 8 hours." Move the slider to 6. "84 units and Rs 4,066 saved." |
-| 0:55 | **Suggestions**. Press **I will do this** on the AC | "Accept it, and progress and estimates update. Undo works too." |
-| 1:10 | **Usage**, then **Forecast** | "Next month is about 450 units. It was off by about 22 on months it had not seen." |
-| 1:25 | **Backup**. Untick Television | "2 hours 47 minutes becomes 4 hours 7." |
-| 1:40 | **Assistant**. Press "How can I save 500 PKR?" | "It answers from this home's data." |
-| 1:50 | Switch to **Roman Urdu** | "And it speaks the way people speak." |
-
-If photo recognition is switched on and tested, you can replace the Backup step: **Appliances**, **Add by photo**, a photo of an AC label, then **Add**. Say: "No typing. It reads the label, and I check it before saving."
-
-If the network fails, run it on your laptop. Apart from photo recognition, nothing in the demo needs the internet.
+| 0:00 | First screen | "200 units, 2,955 rupees. 201 units, 7,353. This is the cliff." |
+| 0:15 | Press **Load Interactive Demo** | "A made-up Karachi home, marked as sample data. Protected for six months." |
+| 0:25 | Dashboard meter | "Day 10. 71 units used, heading for 214. The safe pace is 6.4 a day, and they use 7.1." |
+| 0:45 | **Save** | "The first suggestion is the one that keeps them under 200. AC from 4 hours to 3. The month ends near 194." |
+| 1:05 | Point to Rs 4,893 | "Their average rate says 537 rupees. The real base bill moves by 4,893, because of the cliff." |
+| 1:20 | **Assistant**. Type "Will I cross 200 units?" | "The server calculates. Gemini only rewords." |
+| 1:35 | Switch to **Roman Urdu** | "And it speaks the way people speak." |
+| 1:45 | **Backup** | "When the power goes, it also shows how long the battery lasts." |
+| 1:55 | Dashboard | "Bijli Buddy. A warning before the bill arrives." |
 
 ## G. Likely judges' questions
 
-**1. How accurate is the bill estimate?**
-It is an estimate, and the app says so. It uses the family's own average price, which already includes last month's taxes and charges. It does not model slabs, fixed charges or fuel adjustments, so the real bill will differ. We did not build in official rates because they change and would go out of date.
+**1. How accurate is the bill?**
+It is a base estimate, and the app says so. It uses the residential slab rates NEPRA published in February 2026, plus fixed charges on the sanctioned load. It leaves out GST, duty, FCA, QTA and surcharges, because they change by month. Beside it, the app still shows an estimate from the family's own last bill, which includes those charges.
 
-**2. Is this real machine learning?**
-Yes, and we keep it modest. It is a scikit-learn linear regression on the user's own bills, with a yearly cycle after 12 months. We test it on held-out months and show the error. We do not claim to have trained on national data. The suggestions are rules, because rules can be explained and checked.
+**2. K-Electric has a calculator. What is different?**
+A calculator tells you the price of units you type in. We tell a family, on day 10, that they are going to cross 200, how many units a day are still safe, and which change prevents it.
 
-**3. Why would people type in readings by hand?**
-It takes a few seconds, and one reading a week is enough, because gaps are averaged. There is something useful after the first two entries. The next step would be reading the number from a photo of the meter.
+**3. Is this real machine learning?**
+Yes, and we keep it modest. The next-month forecast is a scikit-learn linear regression on the user's own bills, tested on months it has not seen. The 200-unit warning is plain arithmetic on purpose, because people must be able to check it.
 
 **4. What stops the AI from giving wrong advice?**
-Gemini never calculates. From a photo it only names appliances and reads a printed wattage, and the user checks them before saving. In the assistant, the server builds the answer, and Gemini may only reword it. Any reply with a number that is not in our answer is thrown away. Without Gemini, the app still answers.
+Gemini never calculates. It reads photos, and the user checks the values before saving. In the assistant it may only reword an answer the server has worked out. A reply holding a new number is thrown away. Without Gemini, the app still works.
 
-**5. How do you know it saves money?**
-We have not measured real households yet, so we claim estimated savings only. The next step is a pilot: 20 homes, two months, comparing their bills with the same months last year.
+**5. Who is it not for?**
+Time of Use and business meters, and homes with a sanctioned load of 5 kW or more, do not get protected rates. For Time of Use and business meters the app keeps its normal estimate and does not show the 200-unit cliff. We have not tested with real households yet. A pilot with 20 homes is the next step.
 
 ## H. Five slides
 
-1. **The problem.** "You see your usage only after you have paid for it." One photo of a bill, with your permission and personal details hidden.
-2. **The solution.** The dashboard screenshot. Bill, meter, phone, and no hardware.
-3. **Live demo.** Meter, simulator, forecast, backup, Roman Urdu.
-4. **How it works.** The architecture diagram, plus "every number is calculated and tested. AI only rewords."
-5. **Impact and next steps.** Sample home: up to 122 units a month from free changes. Next: a 20-home pilot, meter photo reading, slab-aware bills. Close with the tagline.
+1. **The cliff.** 200 units: Rs 2,955. 201 units: Rs 7,353. Protected status lost for six months.
+2. **The guard.** Dashboard screenshot: 71 used, heading for 214, safe pace 6.4 a day.
+3. **Live demo.** Warning, AC cut, 194 units, Roman Urdu.
+4. **How it works.** Meter to projection to slab engine to ranked cuts. "AI reads and rewords. Code calculates."
+5. **Impact and next steps.** 8.8 million consumers lost protected status in a year. Next: a 20-home pilot and reminders to read the meter.
+
+## Sources
+
+- Slab rates and fixed charges: [NEPRA tariff determination, February 2026](https://www.nepra.org.pk/tariff/Tariff/Ex-WAPDA%20DISCOS/2026/TRF-100%20XWDISCOS%20AND%20KE%20RATIONALIZATION%20OF%20TARIFF%2011-02-2026%202935-57.pdf) and [IESCO tariff guide](https://www.iesco.com.pk/tariff-guide)
+- Protected rule: [K-Electric FAQ](https://ke.com.pk/faqs/)
+- Consumers who lost protected status: [ARY News](https://arynews.tv/over-8-8-million-electricity-consumers-lose-protected-tariff-status)

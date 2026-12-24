@@ -12,6 +12,7 @@ export interface Profile {
   billing_type: 'normal' | 'tou'
   previous_units: number | null
   previous_bill_pkr: number | null
+  sanctioned_load_kw: number | null
   savings_goal_percent: number
   onboarded: boolean
   is_demo: boolean
@@ -100,6 +101,52 @@ export interface UnitWatch {
   status: 'safe' | 'risk' | 'over'
 }
 
+export interface SlabBill {
+  units: number
+  protected: boolean
+  slab: string
+  rate: number
+  energy: number
+  /** null when the sanctioned load is not known, and then not part of total */
+  fixed: number | null
+  total: number
+}
+
+export interface ActiveGuard {
+  applies: true
+  protected: boolean
+  assumed: boolean
+  high_load: boolean
+  months_known: number
+  crossed_months: string[]
+  recovery_months: number
+  load_kw: number | null
+  used: number | null
+  projected: number | null
+  units_left: number | null
+  safe_per_day: number | null
+  days_remaining: number | null
+  will_cross: boolean
+  bill: SlabBill | null
+  at_200: SlabBill
+  at_201: SlabBill
+  jump: number
+  source: string
+  source_url: string
+  effective: string
+}
+
+export type Guard = ActiveGuard | { applies: false; reason: 'tou' | 'business' }
+
+/** One change, priced on this cycle's whole slab bill */
+export interface GuardCut {
+  units_after: number
+  bill_now: number
+  bill_after: number
+  bill_saving: number
+  keeps_under: boolean
+}
+
 export interface Message {
   tone: 'critical' | 'warning' | 'good' | 'info'
   text: string
@@ -148,6 +195,7 @@ export interface Dashboard {
   } | null
   progress: Progress
   unit_watch: UnitWatch | null
+  guard: Guard
   messages: Message[]
   charts: {
     daily: DailyPoint[]
@@ -216,6 +264,7 @@ export interface Suggestion {
   priority: Priority
   kwh_saved: number | null
   pkr_saved: number | null
+  guard: GuardCut | null
 }
 
 export interface Decision {
@@ -229,6 +278,8 @@ export interface Decision {
 }
 
 export interface Recommendations {
+  guard: Guard
+  plan: (GuardCut & { titles: string[] }) | null
   items: Suggestion[]
   history: Decision[]
   expected_savings: { kwh: number; pkr: number | null; count: number }

@@ -38,7 +38,7 @@ export default function Dashboard() {
       </header>
 
       <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
-        <UnitMeter watch={data.unit_watch} />
+        <UnitMeter watch={data.unit_watch} guard={data.guard} />
         {steps.every(([done]) => done) ? (
           <Card title={d.attention}>
             {data.messages.length === 0 && <Notice tone="good">{d.allGood}</Notice>}
@@ -72,7 +72,9 @@ export default function Dashboard() {
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         <Stat label={d.estUnits} value={estimate.kwh === null ? null : `${n0(estimate.kwh)} ${t.common.units}`} note={d.basis[estimate.basis]} />
-        <Stat label={d.estCost} value={estimate.cost === null ? null : pkr(estimate.cost)} note={price.rate === null ? d.noPrice : d.atRate(n2(price.rate))} />
+        <Stat label={d.estCost} value={estimate.cost === null ? null : pkr(estimate.cost)} note={price.rate === null ? d.noPrice : d.atRate(n2(price.rate))}>
+          {data.guard.applies && data.guard.bill && <p className="mt-1 text-sm font-semibold">{t.guard.slabBill(pkr(data.guard.bill.total))}</p>}
+        </Stat>
         <Stat label={previous.month ? `${d.previous} (${month(previous.month)})` : d.previous} value={previous.kwh === null ? null : `${n0(previous.kwh)} ${t.common.units}`}
           note={previous.kwh === null ? d.noPrevious : previous.change_percent === null ? '' : d.vsPrevious(n1(Math.abs(previous.change_percent)), previous.change_percent >= 0)} />
         <Stat label={d.savings} value={savings.count === 0 ? null : savings.pkr === null ? `${n1(savings.kwh)} ${t.common.units}` : pkr(savings.pkr)} note={savings.count ? d.savingsNote(savings.count) : d.noSavings} />

@@ -26,11 +26,11 @@ export const ur: Dict = {
   },
   welcome: {
     title: 'Bill aane se pehle jaan lein ke kitna aye ga',
-    intro: 'Bijli Buddy batata hai ke units kahan ja rahe hain, kitni bachat ho sakti hai, aur load-shedding mein battery kitni der chalegi. Smart meter ki zaroorat nahi.',
+    intro: '2 kW ke protected ghar mein 200 units taqreeban Rs 2,955 ke hain, tax ke baghair. 201wan unit isay Rs 7,353 kar deta hai. Bijli Buddy pehle hi bata deta hai, jab aap 200 par ruk sakte hain. Sirf meter aur phone chahiye.',
     own: 'Apne ghar se shuru karein', continue: 'Apne ghar par wapas jayein', demoNote: 'Demo ka data farzi hai. Aap ka apna data alag rehta hai.',
     points: [
       ['Dekhein zyada bijli kaun leta hai', 'AC, pankhay aur fridge likhein. Har cheez ke units aur rupay dekhein.'],
-      ['Apni limit ke andar rahein', 'Meter reading likhein. Jaan lein ke roz kitne units theek hain.'],
+      ['200 ke andar rahein', 'Meter reading likhein. Jaan lein ke roz kitne units theek hain.'],
       ['Load-shedding ki tayyari karein', 'Dekhein UPS kitni der chalega aur pehle kya band karna hai.'],
     ],
     sample: 'Namoona meter', privacy: 'Na sign-up, na phone number, na email. Yeh sirf andazay hain, kisi bijli company ka official bill nahi.',
@@ -42,7 +42,7 @@ export const ur: Dict = {
   profile: {
     name: 'Aap ka naam', city: 'Shehar', provider: 'Bijli ki company', account: 'Account ki qisam', household: 'Ghar', business: 'Dukaan ya chota karobar', people: 'Ghar ke afraad', meter: 'Meter ki qisam', single_phase: 'Single phase', three_phase: 'Three phase',
     billing: 'Billing ki qisam', normal: 'Normal', tou: 'Time of Use (peak aur off-peak)', touHint: 'Agar aap ke bill par peak aur off-peak units alag likhe hain to yeh chunein. Rates baad mein Bill page par likhein.',
-    prevUnits: 'Pichlay bill ke units', prevBill: 'Pichlay bill ki raqam (Rs)', goal: 'Bachat ka hadaf (%)', other: 'Koi aur', choose: 'Chunein',
+    load: 'Sanctioned load (kW)', loadHint: 'Bill par likha hota hai. Is se fixed charges nikalte hain.', prevUnits: 'Pichlay bill ke units', prevBill: 'Pichlay bill ki raqam (Rs)', goal: 'Bachat ka hadaf (%)', other: 'Koi aur', choose: 'Chunein',
   },
   dashboard: {
     hello: (name) => (name ? `Assalam-o-Alaikum, ${name}` : 'Aap ki bijli, ek nazar mein'), asOf: (date) => `${date} tak`,
@@ -60,6 +60,15 @@ export const ur: Dict = {
     title: 'Is cycle mein chale units', limit: (n) => `Aap ki limit: ${n}`, projected: (n) => `${n} tak ja rahe hain`, safe: 'Aap theek ja rahe hain', risk: 'Limit paar ho sakti hai', over: 'Limit paar ho chuki hai',
     safeDay: 'Roz itne units theek hain', nowDay: 'Aap ke roz ke units', daysLeft: 'Baqi din', partial: 'Kuch hissa andaza hai, kyun ke readings cycle ke beech mein shuru huin.',
     empty: 'Apna meter shuru karein', emptyNote: 'Aaj meter ka number likhein, aur kal dobara. Hum batayenge ke limit mein rehne ke liye roz kitne units chalayein.', addReading: 'Meter reading likhein', changeLimit: 'Limit badlein',
+  },
+  guard: {
+    at: (units) => `${units} units par bill`, protected: 'Protected ghar', assumed: (n) => `Protected, 6 mein se ${n} bills se`, unprotected: 'Unprotected ghar', highLoad: 'Unprotected: load 5 kW ya zyada',
+    left: (n) => `200 se pehle ${n} units baqi`, crossed: 'Aap 200 units paar kar chuke hain', jump: (rs) => `200 ke baad sirf ek unit aur, bill ${rs} zyada.`, heading: (units, rs) => `Isi raftaar se: ${units} units, taqreeban ${rs}.`,
+    recovery: (n) => `Dobara protected hone ke liye is mahine samet ${n} mahine 200 ya us se kam par khatam karein.`,
+    noLoad: 'Fixed charges shamil nahi. Settings mein sanctioned load likhein.', load: (kw) => `${kw} kW load, February 2026 ke rates.`, excluded: 'Base andaza: GST, duty, fuel (FCA) aur quarterly (QTA) adjustment se asal bill badal sakta hai.',
+    slabBill: (rs) => `Slab ke hisaab se: ${rs}`, keepsUnder: '200 se neeche rakhta hai', cycleSaving: 'is cycle ke base bill mein kami', cut: (units, now, after) => `Yeh cycle taqreeban ${units} units par khatam hoga. Base bill ${now} se ${after}.`,
+    planNote: 'Is cycle ke base bill mein kami, agar 200 se neeche khatam karein.',
+    plan: (units) => `Aap ab bhi taqreeban ${units} units par ruk sakte hain.`, planShort: (units) => `Muft tabdeeliyon se taqreeban ${units} units, phir bhi 200 se zyada.`, planBill: (now, after) => `Base bill ${now} se ${after} ho jayega.`,
   },
   appliances: {
     title: 'Appliances', intro: 'Har cheez ke units aur kharcha dekhein.', add: 'Appliance shamil karein', editTitle: 'Appliance tabdeel karein', quick: 'Appliance chunein', name: 'Appliance ka naam', category: 'Qisam', watts: 'Wattage (W)', quantity: 'Tadaad', hours: 'Roz ke ghante', days: 'Mahine ke din', daysShort: 'din mahana',

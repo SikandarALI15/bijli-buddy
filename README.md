@@ -94,7 +94,7 @@ All optional. Copy `.env.example` to `.env` in the project folder.
 
 ## Demo
 
-Press **Load Interactive Demo** on the first screen. It fills every page with a made-up Karachi home, frozen at 20 September 2026 so it looks the same each time. Demo data is labelled "Sample data", and lives in a separate workspace, so it cannot overwrite your own entries. **Reset demo** starts it again.
+Press **Load Interactive Demo** on the first screen. It fills every page with a made-up Karachi home, frozen at 10 September 2026 so it looks the same each time. Demo data is labelled "Sample data", and lives in a separate workspace, so it cannot overwrite your own entries. **Reset demo** starts it again.
 
 A ready script is in [docs/HACKATHON.md](docs/HACKATHON.md).
 

@@ -15,6 +15,7 @@ export default function Onboarding() {
   function next(event: FormEvent) {
     event.preventDefault()
     if (step === 0 && form.errors.people) return form.showErrors()
+    if (step === 1 && form.errors.sanctioned_load_kw) return
     if (last) return void form.submit()
     setStep(step + 1)
   }

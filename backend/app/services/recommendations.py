@@ -15,6 +15,7 @@ from app.models import Appliance, Recommendation, User
 from app.services.energy import Usage, peak_hours
 from app.services.pricing import Pricing, pricing_for
 from app.services.reference import INVERTER_RATIO, UPGRADE_WATTS
+from app.services.tariff import PROTECTED_LIMIT, slab_bill
 
 SHIFTABLE = {"washing_machine", "iron", "water_motor"}
 COOLING = {"ac", "inverter_ac"}
@@ -126,6 +127,48 @@ def open_suggestions(user: User) -> list[Suggestion]:
             suggestion.priority = _priority(suggestion, total, total_cost)
             result.append(suggestion)
     return sorted(result, key=lambda s: (PRIORITY_ORDER[s.priority], s.kind != "habit", -(s.pkr or s.kwh or 0)))
+
+
+def guard_cuts(suggestions: list[Suggestion], guard: dict) -> dict:
+    """What each change does to this cycle's whole slab bill when the home is near 200 units.
+
+    Only the days left in the cycle count, so a change made late in the month saves less.
+    """
+    projected = guard.get("projected")
+    if not guard["applies"] or projected is None or not 180 <= projected <= 300:
+        return {"by_key": {}, "plan": None}
+    remaining = guard["days_remaining"] if guard["days_remaining"] is not None else 30
+    share = min(1.0, remaining / 30)
+
+    def result(kwh: float) -> dict:
+        after = max(guard["used"] or 0.0, projected - kwh * share)
+        now, then = (slab_bill(units, guard["protected"], guard["load_kw"]).total for units in (projected, after))
+        return {"units_after": round(after), "bill_now": round(now), "bill_after": round(then),
+                "bill_saving": round(now) - round(then), "keeps_under": after <= PROTECTED_LIMIT}
+
+    by_key = {item.key: result(item.kwh) for item in suggestions if item.kwh}
+    plan = None
+    if guard["will_cross"]:
+        # The smallest single change that is enough, otherwise the largest ones added together.
+        habits = sorted((item for item in best_habits(suggestions) if item.kwh), key=lambda item: item.kwh)
+        single = next((item for item in habits if by_key[item.key]["keeps_under"]), None)
+        chosen = [single] if single else []
+        for item in reversed(habits) if not single else ():
+            chosen.append(item)
+            if result(sum(row.kwh for row in chosen))["keeps_under"]:
+                break
+        if chosen:
+            plan = {"items": chosen} | result(sum(item.kwh for item in chosen))
+    return {"by_key": by_key, "plan": plan}
+
+
+def rank_for_guard(suggestions: list[Suggestion], cuts: dict) -> list[Suggestion]:
+    """Changes that keep the home at or under 200 come first, when it would otherwise cross."""
+    if not cuts["plan"]:
+        return suggestions
+    planned = {item.key for item in cuts["plan"]["items"]}
+    return sorted(suggestions, key=lambda item: (
+        item.key not in planned, not cuts["by_key"].get(item.key, {}).get("keeps_under", False)))
 
 
 def best_habits(suggestions: list[Suggestion]) -> list[Suggestion]:
@@ -245,7 +288,7 @@ def _wording(s: Suggestion, share: float, lang: Lang) -> tuple[str, str, str, st
                                      "Yeh sab se zyada bijli lene wali cheezon mein se hai."), None
 
 
-def serialize(s: Suggestion, total_kwh: float, lang: Lang) -> dict:
+def serialize(s: Suggestion, total_kwh: float, lang: Lang, cuts: dict | None = None) -> dict:
     problem, action, why, assumption = _wording(s, s.before.kwh / total_kwh if total_kwh else 0, lang)
     return {
         "key": s.key, "code": s.code, "kind": s.kind, "appliance_id": s.appliance.id,
@@ -253,6 +296,7 @@ def serialize(s: Suggestion, total_kwh: float, lang: Lang) -> dict:
         "problem": problem, "action": action, "why": why, "assumption": assumption, "priority": s.priority,
         "kwh_saved": round(s.kwh, 1) if s.kwh is not None else None,
         "pkr_saved": round(s.pkr) if s.pkr is not None else None,
+        "guard": cuts["by_key"].get(s.key) if cuts else None,
     }
 
 

@@ -1,8 +1,9 @@
 import { CircleCheck, Gauge, OctagonAlert, TriangleAlert } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import type { UnitWatch } from '../services/types'
+import type { Guard, UnitWatch } from '../services/types'
 import { n0, n1 } from '../utils/format'
+import { GuardPanel } from './GuardPanel'
 import { buttonClass } from './ui'
 
 /** The rolling digits people already know from the meter outside their door. */
@@ -25,7 +26,7 @@ const STATUS = {
   over: { icon: OctagonAlert, text: 'text-[#ff9b93]', fill: '#f2645a' },
 }
 
-export function UnitMeter({ watch, actions = true }: { watch: UnitWatch | null; actions?: boolean }) {
+export function UnitMeter({ watch, guard, actions = true }: { watch: UnitWatch | null; guard?: Guard; actions?: boolean }) {
   const { t } = useApp()
   if (!watch) {
     return (
@@ -34,6 +35,7 @@ export function UnitMeter({ watch, actions = true }: { watch: UnitWatch | null; 
         <h2 className="text-lg font-semibold">{t.meter.empty}</h2>
         <p className="mt-1 mb-5 max-w-md text-sm text-[#b4c2de]">{t.meter.emptyNote}</p>
         <Link to="/usage" className={`${buttonClass('amber')} self-start`}>{t.meter.addReading}</Link>
+        {guard?.applies && <GuardPanel guard={guard} />}
       </section>
     )
   }
@@ -78,6 +80,7 @@ export function UnitMeter({ watch, actions = true }: { watch: UnitWatch | null; 
         ))}
       </dl>
       {watch.is_partial && <p className="mt-3 text-xs text-[#b4c2de]">{t.meter.partial}</p>}
+      {guard?.applies && <GuardPanel guard={guard} />}
       {actions && (
         <div className="mt-5 flex flex-wrap gap-2">
           <Link to="/usage" className={buttonClass('amber')}>{t.meter.addReading}</Link>

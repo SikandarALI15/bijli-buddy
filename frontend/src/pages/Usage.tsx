@@ -98,7 +98,7 @@ function Readings() {
     <div className="space-y-4">
       <div className="grid gap-4 lg:grid-cols-[1fr_1.35fr]">
         <ReadingForm readings={rows} onSaved={reload} />
-        {dashboard.data.unit_watch ? <UnitMeter watch={dashboard.data.unit_watch} actions={false} /> : <Card><Empty icon={Gauge} title={t.meter.empty} note={t.meter.emptyNote} /></Card>}
+        {dashboard.data.unit_watch ? <UnitMeter watch={dashboard.data.unit_watch} guard={dashboard.data.guard} actions={false} /> : <Card><Empty icon={Gauge} title={t.meter.empty} note={t.meter.emptyNote} /></Card>}
       </div>
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_1.35fr]">
         <Card title={t.usage.unusual} note={t.usage.how}>

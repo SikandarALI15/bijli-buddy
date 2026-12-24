@@ -5,11 +5,20 @@ import { Brand, LanguageSwitch } from '../components/Layout'
 import { UnitMeter } from '../components/UnitMeter'
 import { Badge, Button } from '../components/ui'
 import { useApp } from '../context/AppContext'
-import type { UnitWatch } from '../services/types'
+import type { ActiveGuard, UnitWatch } from '../services/types'
 
 const SAMPLE: UnitWatch = {
-  limit: 200, cycle_start: '2026-09-01', cycle_end: '2026-09-30', last_reading_date: '2026-09-18', used_kwh: 132, is_partial: false,
-  days_elapsed: 18, days_remaining: 12, current_per_day: 7.3, safe_per_day: 5.7, projected_kwh: 220, status: 'risk',
+  limit: 200, cycle_start: '2026-09-01', cycle_end: '2026-09-30', last_reading_date: '2026-09-10', used_kwh: 71.3, is_partial: false,
+  days_elapsed: 10, days_remaining: 20, current_per_day: 7.1, safe_per_day: 6.4, projected_kwh: 214, status: 'risk',
+}
+/** The same figures the demo home gets from the server. backend/tests/test_api.py pins them. */
+const SAMPLE_GUARD: ActiveGuard = {
+  applies: true, protected: true, assumed: false, high_load: false, months_known: 6, crossed_months: [], recovery_months: 0, load_kw: 2,
+  used: 71.3, projected: 214, units_left: 128.7, safe_per_day: 6.4, days_remaining: 20, will_cross: true,
+  bill: { units: 214, protected: false, slab: '201-300', rate: 33.1, energy: 7083, fixed: 700, total: 7783 },
+  at_200: { units: 200, protected: true, slab: '101-200', rate: 13.01, energy: 2355, fixed: 600, total: 2955 },
+  at_201: { units: 201, protected: false, slab: '201-300', rate: 33.1, energy: 6653, fixed: 700, total: 7353 },
+  jump: 4398, source: '', source_url: '', effective: '2026-02-11',
 }
 const ICONS = [Plug, Activity, BatteryCharging]
 
@@ -49,7 +58,7 @@ export default function Welcome() {
               <p className="text-muted mt-3 text-sm">{t.welcome.demoNote}</p>
             </div>
             <figure>
-              <UnitMeter watch={SAMPLE} actions={false} />
+              <UnitMeter watch={SAMPLE} guard={SAMPLE_GUARD} actions={false} />
               <figcaption className="mt-3 text-center"><Badge tone="plain">{t.welcome.sample}</Badge></figcaption>
             </figure>
           </section>

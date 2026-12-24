@@ -68,6 +68,7 @@ class HouseholdProfile(Base):
     billing_type: Mapped[str] = mapped_column(String(20), default="normal")
     previous_units: Mapped[float | None] = mapped_column(Float)
     previous_bill_pkr: Mapped[float | None] = mapped_column(Float)
+    sanctioned_load_kw: Mapped[float | None] = mapped_column(Float)
     savings_goal_percent: Mapped[float] = mapped_column(Float, default=10.0)
     onboarded: Mapped[bool] = mapped_column(Boolean, default=False)
 

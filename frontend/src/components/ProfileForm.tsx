@@ -14,7 +14,7 @@ export function useProfileForm(profile: Profile, onSaved: () => void) {
     name: profile.name ?? '', city: profile.city ?? '', provider: profile.provider ?? '', account_type: profile.account_type as string,
     people: profile.people?.toString() ?? '', meter_type: profile.meter_type ?? '', billing_type: profile.billing_type as string,
     previous_units: profile.previous_units?.toString() ?? '', previous_bill_pkr: profile.previous_bill_pkr?.toString() ?? '',
-    savings_goal_percent: profile.savings_goal_percent.toString(),
+    sanctioned_load_kw: profile.sanctioned_load_kw?.toString() ?? '', savings_goal_percent: profile.savings_goal_percent.toString(),
   })
   const [busy, setBusy] = useState(false)
   const [shown, setShown] = useState(false)
@@ -24,6 +24,7 @@ export function useProfileForm(profile: Profile, onSaved: () => void) {
     people: checkNumber(form.people, { min: 1, max: 100, integer: true }, t),
     previous_units: checkNumber(form.previous_units, { above: 0, max: 1_000_000 }, t),
     previous_bill_pkr: checkNumber(form.previous_bill_pkr, { min: 0, max: 100_000_000 }, t),
+    sanctioned_load_kw: checkNumber(form.sanctioned_load_kw, { above: 0, max: 500 }, t),
     savings_goal_percent: checkNumber(form.savings_goal_percent, { required: true, min: 1, max: 60 }, t),
   }
   const visible = shown ? errors : ({} as Partial<typeof errors>)
@@ -39,7 +40,7 @@ export function useProfileForm(profile: Profile, onSaved: () => void) {
         account_type: form.account_type, people: form.account_type === 'household' ? toNumber(form.people) : null,
         meter_type: form.meter_type || null, billing_type: form.billing_type,
         previous_units: toNumber(form.previous_units), previous_bill_pkr: toNumber(form.previous_bill_pkr),
-        savings_goal_percent: Number(form.savings_goal_percent),
+        sanctioned_load_kw: toNumber(form.sanctioned_load_kw), savings_goal_percent: Number(form.savings_goal_percent),
       })
       await reloadProfile()
       onSaved()
@@ -65,6 +66,7 @@ export function useProfileForm(profile: Profile, onSaved: () => void) {
       <SelectField label={t.profile.provider} optional value={form.provider} onChange={set('provider')} options={[['', t.profile.choose], ['K-Electric', 'K-Electric'], ['LESCO', 'LESCO'], ['IESCO', 'IESCO'], ['Other', t.profile.other]]} />
       <SelectField label={t.profile.meter} optional value={form.meter_type} onChange={set('meter_type')} options={[['', t.profile.choose], ['single_phase', t.profile.single_phase], ['three_phase', t.profile.three_phase]]} />
       <SelectField label={t.profile.billing} hint={t.profile.touHint} value={form.billing_type} onChange={set('billing_type')} options={[['normal', t.profile.normal], ['tou', t.profile.tou]]} />
+      <NumberField label={t.profile.load} optional hint={t.profile.loadHint} value={form.sanctioned_load_kw} onChange={set('sanctioned_load_kw')} error={errors.sanctioned_load_kw} />
     </>,
   )
   const lastBill = grid(

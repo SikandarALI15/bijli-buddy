@@ -13,6 +13,7 @@ from app.core.config import get_settings
 from app.core.i18n import Lang, day_label, month_label, num, pick
 from app.models import MonthlyBill, User
 from app.services import recommendations as recs
+from app.services import tariff
 from app.services import usage_history as history
 from app.services.energy import Usage, peak_hours
 from app.services.forecast import forecast
@@ -74,6 +75,22 @@ class HomeState:
         return history.unit_watch(self.daily, self.as_of, tariff.unit_limit, tariff.cycle_start_day)
 
     @cached_property
+    def guard(self) -> dict:
+        """The 200-unit check, from this cycle's meter pace or else the appliance list."""
+        profile, watch = self.user.profile, self.unit_watch
+        cycle = watch["cycle_start"].replace(day=1) if watch else self.as_of.replace(day=1)
+        return tariff.guard(
+            account_type=profile.account_type, billing_type=profile.billing_type,
+            bills=[(bill.month, bill.units) for bill in self.user.bills], current_month=cycle,
+            load_kw=profile.sanctioned_load_kw, projected=watch["projected_kwh"] if watch else self.estimate["kwh"],
+            used=watch["used_kwh"] if watch else None, days_remaining=watch["days_remaining"] if watch else None)
+
+    @cached_property
+    def cuts(self) -> dict:
+        """Each suggestion priced on the whole slab bill of this cycle. See recommendations.guard_cuts."""
+        return recs.guard_cuts(self.suggestions, self.guard)
+
+    @cached_property
     def forecast(self) -> dict:
         bills = [(bill.month, bill.units) for bill in self.user.bills]
         result = forecast(bills, self.as_of, self.daily_average)
@@ -84,7 +101,10 @@ class HomeState:
     @cached_property
     def estimate(self) -> dict:
         """Monthly estimate. Meter readings win over the appliance list, then the last bill."""
-        if self.daily_average is not None:
+        watch = self.unit_watch
+        if watch and self.daily_average is not None and watch["days_elapsed"] >= history.MIN_DAYS_FOR_PROJECTION:
+            units, basis = watch["projected_kwh"], "meter"
+        elif self.daily_average is not None:
             units, basis = self.daily_average * 30, "meter"
         elif self.appliance_kwh > 0:
             units, basis = self.appliance_kwh, "appliances"
@@ -179,8 +199,19 @@ def messages(state: HomeState, lang: Lang) -> list[dict]:
     def add(tone: str, en: str, ur: str, link: str):
         found.append({"tone": tone, "text": pick(lang, en, ur), "link": link})
 
-    watch = state.unit_watch
-    if watch and watch["status"] == "over":
+    watch, guard = state.unit_watch, state.guard
+    if watch and guard["applies"] and guard["will_cross"] and watch["used_kwh"] <= tariff.PROTECTED_LIMIT:
+        now, stay = guard["bill"], guard["at_200"]
+        add("critical",
+            f"You are heading for {num(now['units'])} units, a base bill of about Rs {num(now['total'])}. Stopping at 200 makes it about Rs {num(stay['total'])}.",
+            f"Aap {num(now['units'])} units tak ja rahe hain, yani base bill taqreeban {num(now['total'])} rupay. 200 par ruk jayein to taqreeban {num(stay['total'])} rupay.",
+            "usage")
+        plan = state.cuts["plan"]
+        if plan and plan["keeps_under"]:
+            names = ", ".join(recs.title_for(item.code, item.appliance.name, lang) for item in plan["items"])
+            add("good", f"{names}: this brings you to about {num(plan['units_after'])} units.",
+                f"{names}: is se aap taqreeban {num(plan['units_after'])} units par aa jayenge.", "save")
+    elif watch and watch["status"] == "over":
         add("critical", f"You have crossed your limit of {watch['limit']} units in this billing cycle.",
             f"Is billing cycle mein aap {watch['limit']} units ki limit paar kar chuke hain.", "usage")
     elif watch and watch["status"] == "risk" and watch["safe_per_day"] is not None:
@@ -205,7 +236,7 @@ def messages(state: HomeState, lang: Lang) -> list[dict]:
                 f"Aap ka istemal pichlay average se {num(-change)}% kam hai.", "usage")
 
     top = next(iter(recs.best_habits(state.suggestions)), None)
-    if top is not None:
+    if top is not None and not state.cuts["plan"]:
         title = recs.title_for(top.code, top.appliance.name, lang)
         if top.pkr is not None:
             add("info", f"{title}: about Rs {num(top.pkr)} a month.",
@@ -265,7 +296,7 @@ def build_dashboard(state: HomeState, lang: Lang) -> dict:
         "top_appliance": {"name": top["appliance"].name, "category": top["appliance"].category,
                           "monthly_kwh": top["monthly_kwh"], "share_percent": top["share_percent"],
                           "monthly_cost": top["monthly_cost"]} if top else None,
-        "progress": progress(state), "unit_watch": state.unit_watch, "messages": messages(state, lang),
+        "progress": progress(state), "unit_watch": state.unit_watch, "guard": state.guard, "messages": messages(state, lang),
         "forecast": state.forecast,
         "charts": {
             "daily": daily_chart(state), "monthly": monthly_chart(state),
