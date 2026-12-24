@@ -5,7 +5,7 @@ import pytest
 
 from app.api.routes import appliances
 from app.core.config import Settings, get_settings
-from app.services.photo_scan import ScanLimiter, ScanUnavailable, scan_photo
+from app.services.photo_scan import ScanLimiter, ScanUnavailable, read_document, scan_photo
 
 SETTINGS = Settings(gemini_api_key="test-key", gemini_model="main", gemini_fallback_model="backup")
 PHOTO = {"image_base64": "A" * 400, "mime_type": "image/jpeg"}
@@ -86,3 +86,30 @@ def test_endpoint_saves_nothing(client, monkeypatch):
 @pytest.mark.parametrize("change", [{"mime_type": "application/pdf"}, {"image_base64": "<script>" * 50}, {"image_base64": ""}])
 def test_endpoint_rejects_other_files(client, change):
     assert client.post("/api/appliances/scan", json=PHOTO | change).status_code == 422
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ('{"reading_kwh": 14521}', 14521), ('{"reading_kwh": "14,521"}', 14521), ('{"reading_kwh": null}', None),
+    ('{"reading_kwh": -4}', None), ('{"reading_kwh": "about 900"}', None),
+])
+def test_meter_photo(text, expected):
+    client, _ = gemini((200, text))
+    assert read_document("meter", "QUJD", "image/jpeg", SETTINGS, client) == {"reading_kwh": expected}
+
+
+def test_bill_photo_keeps_only_known_and_valid_fields():
+    client, _ = gemini((200, json.dumps({
+        "month": "2026-08", "units": 214, "amount_pkr": "9,480", "previous_reading": 14200, "current_reading": "?",
+        "status": "protected", "name": "Someone"})))
+    assert read_document("bill", "QUJD", "image/jpeg", SETTINGS, client) == {
+        "month": "2026-08", "units": 214, "amount_pkr": 9480, "previous_reading": 14200, "current_reading": None, "status": "protected"}
+
+
+def test_photo_endpoints(client, monkeypatch):
+    assert client.post("/api/photos/meter", json=PHOTO).status_code == 503
+    assert client.post("/api/photos/passport", json=PHOTO).status_code == 422
+    monkeypatch.setattr(get_settings(), "gemini_api_key", "test-key")
+    monkeypatch.setattr(appliances, "limiter", ScanLimiter())
+    monkeypatch.setattr(appliances, "read_document", lambda kind, *_: {"kind": kind})
+    assert client.post("/api/photos/bill", json=PHOTO).json() == {"kind": "bill"}
+    assert client.get("/api/bills").json() == [] and client.get("/api/readings").json() == []

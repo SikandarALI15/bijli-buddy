@@ -286,6 +286,20 @@ def test_new_columns_are_added_to_an_old_database():
     assert "sanctioned_load_kw" in {column["name"] for column in inspect(engine).get_columns("household_profiles")}
 
 
+def test_bill_check_finds_a_gap(demo):
+    ok = demo.get("/api/bills/check").json()["check"]
+    assert ok["month"] == "2026-08-01" and not ok["higher"]
+    demo.post("/api/bills", json={"month": "2026-08-01", "units": 215, "amount_pkr": 9000})
+    data = demo.get("/api/bills/check").json()
+    assert data["check"]["higher"] and data["check"]["unit_gap"] == pytest.approx(20, abs=1) and data["check"]["rupee_gap"] > 4000
+    assert not data["guard"]["protected"] and data["guard"]["recovery_months"] == 6
+
+
+def test_bill_check_needs_readings(client):
+    client.post("/api/bills", json={"month": "2026-08-01", "units": 215})
+    assert client.get("/api/bills/check").json()["check"] is None
+
+
 def test_demo_reset_is_repeatable(demo):
     first = demo.get("/api/dashboard").json()
     demo.delete(f"/api/appliances/{demo.get('/api/appliances').json()['items'][0]['id']}")

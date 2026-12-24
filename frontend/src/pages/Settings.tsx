@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LanguageSwitch } from '../components/Layout'
 import { useProfileForm } from '../components/ProfileForm'
+import { RecoveryId } from '../components/RecoveryId'
 import { Button, Card, Confirm, Notice, PageHeader } from '../components/ui'
 import { useApp } from '../context/AppContext'
 import { api } from '../services/api'
@@ -34,6 +35,7 @@ export default function Settings() {
             </div>
           </div>
         </Card>
+        {!profile!.is_demo && <RecoveryId />}
         <Card title={t.settings.data} note={t.settings.dataNote}>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" busy={busy} onClick={async () => { setBusy(true); if (await openDemo()) navigate('/'); else setBusy(false) }}>{profile!.is_demo ? t.demo.reset : t.demo.load}</Button>

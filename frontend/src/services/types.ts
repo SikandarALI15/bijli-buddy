@@ -112,6 +112,29 @@ export interface SlabBill {
   total: number
 }
 
+export interface BillPhoto {
+  month: string | null
+  units: number | null
+  amount_pkr: number | null
+  previous_reading: number | null
+  current_reading: number | null
+  status: 'protected' | 'unprotected' | null
+}
+
+export interface BillCheck {
+  check: {
+    month: string
+    billed: number
+    metered: number
+    days_covered: number
+    days_in_cycle: number
+    higher: boolean
+    unit_gap: number
+    rupee_gap: number | null
+  } | null
+  guard: Guard
+}
+
 export interface ActiveGuard {
   applies: true
   protected: boolean
@@ -236,6 +259,7 @@ export interface TariffInput {
 export type Tariff = TariffInput & { price: Price }
 
 export interface BillEstimate {
+  slab_bill: SlabBill | null
   average_cost_per_unit: number | null
   rate_source: PriceSource
   units_between_readings: number | null

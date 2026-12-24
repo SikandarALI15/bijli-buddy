@@ -1,13 +1,14 @@
 import { Trash2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router-dom'
+import { PhotoFill } from '../components/PhotoFill'
 import {
   Badge, Button, Card, ErrorState, IconButton, Notice, NumberField, PageHeader, PageSkeleton, Table, TextField,
 } from '../components/ui'
 import { useApp } from '../context/AppContext'
 import { useApi } from '../hooks/useApi'
 import { api } from '../services/api'
-import type { Bill as BillRow, BillEstimate, Reference, Tariff } from '../services/types'
+import type { Bill as BillRow, BillCheck, BillEstimate, BillPhoto, Reference, Tariff } from '../services/types'
 import { day, month, n0, n1, n2, pkr } from '../utils/format'
 import { checkNumber, hasErrors, toNumber } from '../utils/validate'
 
@@ -71,6 +72,9 @@ function Estimator({ version }: { version: number }) {
             {result.average_cost_per_unit === null && <div className="mt-3"><Notice tone="warning">{t.bill.needPrice}</Notice></div>}
             {result.expected_units === null && <div className="mt-3"><Notice tone="warning">{t.bill.needUnits}</Notice></div>}
             <dl className="mt-4 space-y-2 text-sm">
+              {result.slab_bill && (
+                <div className="border-line mb-3 flex justify-between gap-4 border-b pb-3"><dt className="font-semibold">{t.guard.slabRow}<br /><span className="text-muted text-xs font-normal">{result.slab_bill.fixed === null ? t.guard.noLoad : t.guard.excluded}</span></dt><dd className="text-xl font-bold whitespace-nowrap tabular-nums">{pkr(result.slab_bill.total)}</dd></div>
+              )}
               {result.expected_units !== null && (
                 <div className="flex justify-between gap-4"><dt className="text-muted">{t.bill.expected}<br /><span className="text-xs">{t.dashboard.basis[result.units_basis]}</span></dt><dd className="font-semibold tabular-nums">{n0(result.expected_units)}</dd></div>
               )}
@@ -94,9 +98,32 @@ function Estimator({ version }: { version: number }) {
   )
 }
 
+/** After a bill is saved: does it match the meter, and is the home still protected? */
+function Check({ data }: { data: BillCheck }) {
+  const { t } = useApp()
+  const { check, guard } = data
+  if (!check && !(guard.applies && guard.recovery_months > 0)) return null
+  return (
+    <Card title={t.check.title}>
+      <div className="space-y-2.5">
+        {check && (
+          <Notice tone={check.higher ? 'warning' : 'good'}>
+            {t.check.compare(month(check.month), n0(check.billed), n0(check.metered))} {check.higher
+              ? <b>{t.check.gap(n0(check.unit_gap), check.rupee_gap === null ? null : pkr(check.rupee_gap))}</b> : t.check.match}
+          </Notice>
+        )}
+        {guard.applies && guard.recovery_months > 0 && (
+          <Notice tone="critical"><b>{t.guard.unprotected}.</b> {t.check.crossed(guard.crossed_months.map(month).join(', '))} {t.guard.recovery(guard.recovery_months)}</Notice>
+        )}
+      </div>
+    </Card>
+  )
+}
+
 function History({ bills, asOf, onChange }: { bills: BillRow[]; asOf: string; onChange: () => void }) {
   const { t, notify, notifyError } = useApp()
   const [form, setForm] = useState({ month: '', units: '', amount: '' })
+  const [photo, setPhoto] = useState<BillPhoto>()
   const [shown, setShown] = useState(false)
   const [busy, setBusy] = useState(false)
   const errors = {
@@ -114,6 +141,7 @@ function History({ bills, asOf, onChange }: { bills: BillRow[]; asOf: string; on
     try {
       await api.post('/bills', { month: `${form.month}-01`, units: Number(form.units), amount_pkr: toNumber(form.amount) })
       setForm({ month: '', units: '', amount: '' })
+      setPhoto(undefined)
       setShown(false)
       notify(t.common.saved)
       onChange()
@@ -137,6 +165,17 @@ function History({ bills, asOf, onChange }: { bills: BillRow[]; asOf: string; on
   return (
     <Card title={t.bill.history} note={t.bill.historyNote}>
       <form onSubmit={submit} noValidate className="border-line mb-3 grid grid-cols-2 gap-3 border-b pb-5">
+        <div className="col-span-2 space-y-2">
+          <PhotoFill<BillPhoto> kind="bill" onRead={(read) => {
+            if (read.units === null && read.amount_pkr === null) return false
+            setForm({ month: read.month && read.month <= asOf.slice(0, 7) ? read.month : '', units: text(read.units), amount: text(read.amount_pkr) })
+            setPhoto(read)
+            return true
+          }} />
+          {photo && (photo.previous_reading !== null || photo.status) && (
+            <p className="text-sm">{photo.previous_reading !== null && t.check.previousReading(n0(photo.previous_reading))} {photo.status && t.check.printed(photo.status === 'protected' ? t.guard.protected : t.guard.unprotected)}</p>
+          )}
+        </div>
         <TextField type="month" label={t.common.month} value={form.month} max={asOf.slice(0, 7)} onChange={(value) => setForm({ ...form, month: value })} error={visible.month} placeholder="YYYY-MM" />
         <NumberField label={t.common.unitsLabel} value={form.units} onChange={(value) => setForm({ ...form, units: value })} error={visible.units} />
         <NumberField label={t.common.amount} optional value={form.amount} onChange={(value) => setForm({ ...form, amount: value })} error={visible.amount} />
@@ -242,6 +281,7 @@ export default function Bill() {
   const bills = useApi<BillRow[]>('/bills')
   const tariff = useApi<Tariff>('/tariff')
   const reference = useApi<Reference>('/reference')
+  const check = useApi<BillCheck>('/bills/check')
   const [version, setVersion] = useState(0)
   const ready = Boolean(bills.data && tariff.data && reference.data)
 
@@ -252,6 +292,7 @@ export default function Bill() {
   const refresh = () => {
     void bills.reload()
     void tariff.reload()
+    void check.reload()
     setVersion((value) => value + 1)
   }
   if (!bills.data || !tariff.data || !reference.data) return bills.failed || tariff.failed || reference.failed ? <ErrorState onRetry={() => { refresh(); void reference.reload() }} /> : <PageSkeleton />
@@ -261,6 +302,7 @@ export default function Bill() {
       <PageHeader title={t.bill.title} intro={t.bill.intro} />
       <div className="space-y-4">
         <Notice tone="warning">{t.bill.disclaimer}</Notice>
+        {check.data && <Check data={check.data} />}
         <Estimator version={version} />
         <div className="grid items-start gap-4 lg:grid-cols-2">
           <History bills={bills.data} asOf={profile!.as_of} onChange={refresh} />

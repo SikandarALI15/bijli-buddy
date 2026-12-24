@@ -128,6 +128,32 @@ class HomeState:
         current = self.as_of.replace(day=1)
         return next((bill for bill in reversed(self.user.bills) if bill.month < current), None)
 
+    def bill_check(self) -> dict | None:
+        """Compare the latest bill with the meter readings of the same cycle, when they cover most of it."""
+        bill = self.user.bills[-1] if self.user.bills else None
+        if bill is None or self.daily.empty:
+            return None
+        start, following = history.cycle_bounds(
+            bill.month.replace(day=self.user.tariff.cycle_start_day), self.user.tariff.cycle_start_day)
+        days = (following - start).days
+        cycle = self.daily[(self.daily["date"] >= start) & (self.daily["date"] < following)]
+        if len(cycle) < 0.8 * days:
+            return None
+        metered = float(cycle["kwh"].mean()) * days
+        gap = bill.units - metered
+        higher = gap > max(5, 0.05 * metered)
+        rupees = None
+        if higher and self.guard["applies"]:
+            profile = self.user.profile
+            status = tariff.protected_status([(b.month, b.units) for b in self.user.bills], bill.month, profile.sanctioned_load_kw)
+            rupees = round(tariff.slab_bill(bill.units, status.protected, profile.sanctioned_load_kw).total
+                           - tariff.slab_bill(metered, status.protected, profile.sanctioned_load_kw).total)
+        elif higher and self.rate is not None:
+            rupees = round(gap * self.rate)
+        return {"month": bill.month, "billed": round(bill.units, 1), "metered": round(metered, 1),
+                "days_covered": len(cycle), "days_in_cycle": days, "higher": higher,
+                "unit_gap": round(gap, 1), "rupee_gap": rupees}
+
     def price_info(self) -> dict:
         tou = self.pricing.tou
         return {

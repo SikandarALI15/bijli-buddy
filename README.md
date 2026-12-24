@@ -2,18 +2,21 @@
 
 **Save Electricity. Reduce Bills. Stay Prepared.**
 
-Bijli Buddy helps Pakistani homes and small shops see where their electricity goes, estimate the next bill, find savings and plan for load-shedding. It needs no smart meter or extra hardware. It works in English and Roman Urdu.
+**Live app:** https://bijli-buddy.onrender.com (a free server, so the first visit can take a minute)
+
+Bijli Buddy is a **200 Unit Guard** for Pakistani homes. In a protected home with a 2 kW load, 200 units cost about **Rs 2,955** before tax. Unit 201 makes it **Rs 7,353**, and the home loses its protected rate for six months. The app reads the meter pace, warns while there are still days left, and shows which change keeps the home under 200. It also covers appliance costs, a next-month forecast and load-shedding backup. It needs no extra hardware and works in English and Roman Urdu.
 
 ![Dashboard with sample data](docs/screenshots/dashboard.png)
 
-| What-if simulator | Phone, Roman Urdu |
+| Savings that keep the home under 200 | Phone, Roman Urdu |
 |---|---|
-| ![Simulator](docs/screenshots/simulator.png) | <img src="docs/screenshots/phone-roman-urdu.png" alt="Dashboard on a phone in Roman Urdu" width="240"> |
+| ![Savings](docs/screenshots/save.png) | <img src="docs/screenshots/phone-roman-urdu.png" alt="Dashboard on a phone in Roman Urdu" width="240"> |
 
 > All figures are estimates from the user's own entries. This is not an official bill calculator for K-Electric or any other company.
 
 ## The problem
 
+- A protected home that uses 201 units instead of 200 pays a much higher rate on every unit, and loses protected status for six months.
 - Bills are high, and most people learn the number only when the bill arrives.
 - Few people know which appliance uses the most units.
 - Generic tips do not say how many rupees a change would save.
@@ -22,17 +25,21 @@ Bijli Buddy helps Pakistani homes and small shops see where their electricity go
 
 ## The solution
 
-The user enters what they already know: appliances, a past bill and the number on their meter. Bijli Buddy turns that into units, rupees, a daily safe limit, a forecast and a backup plan.
+The user enters what they already know: appliances, a past bill and the number on their meter. Bijli Buddy turns that into units left before 200, safe units a day, the bill on both sides of the cliff, and the change that prevents it.
 
 ## Features
 
 | Area | What it does |
 |---|---|
+| 200 Unit Guard | Protected status from the last six bills, projected units, safe units a day, the bill at 200 beside 201, and months left to recover. Normal household meters only |
 | Dashboard | Six summary cards, four charts, messages for today, and a meter showing how many units a day keep you under your limit |
 | Appliances | Add, edit and delete. Units, share and cost for each, with editable default wattages |
 | Add by photo | Photograph an appliance or its label. Google Gemini recognises it, and the user checks the rows before adding them. Shown only when a Gemini key is set |
 | Bill | Estimate from readings, past bills or a fixed price. Optional Time of Use rates with date and source |
-| Save | Suggestions with problem, action, reason, units, rupees and priority. Accept one and the appliance list updates. Undo any time |
+| Meter and bill photos | Gemini reads the meter number, or the units, amount and month on a bill. The user checks and saves. Shown only when a Gemini key is set |
+| Bill check | Compares the latest bill with the user's own meter readings and shows the gap in units and rupees |
+| Recovery id | A private id that opens the same home on another phone |
+| Save | Changes that keep the home under 200 come first, priced on the whole bill. Suggestions with problem, action, reason, units, rupees and priority. Accept one and the appliance list updates. Undo any time |
 | What-if simulator | Move the hours, days or quantity sliders and see the result at once |
 | Usage | Meter readings, unusual-use check, next-month forecast, weekly and monthly reports |
 | Backup | Battery time, effect of removing each item, comparison of setups |
@@ -121,14 +128,15 @@ TEST_DATABASE_URL=postgresql://user:password@localhost:5432/empty_test_db pytest
 ## How AI was used
 
 - **Building:** the code, tests, documentation and pitch were written with Claude (Anthropic) through Claude Code, from the team's product brief. Claude also looked up the sources for the default wattages and peak hours.
-- **In the app:** with a Google Gemini API key, the app recognises appliances in a photo and rewords assistant answers. From a photo, Gemini reports the type, the count and a wattage only if it is printed on a label. Other wattages are the app's editable defaults, marked "Typical watts". Gemini never calculates units, rupees or savings, and the app works without it.
+- **In the app:** with a Google Gemini API key, the app recognises appliances in a photo and rewords assistant answers. From a photo, Gemini reports appliances, a meter number or printed bill values, and a wattage only if it is on a label. Other wattages are the app's editable defaults, marked "Typical watts". Gemini never calculates units, rupees or savings, and the app works without it.
 - **Not AI:** savings suggestions are written rules. The forecast is a scikit-learn linear regression on the user's own bills.
 - **Demo data:** the sample home is invented.
 
 ## Known limits
 
-- There are no user accounts. A random private id in the browser links a person to their data, so clearing browser data loses access. Anyone holding that id can open that data.
-- Costs use one average price per unit. Real bills have slabs, fixed charges, taxes and fuel adjustments, so a large change in units can move the real bill by more or less than shown.
+- There are no user accounts. A random private id in the browser links a person to their data, so clearing browser data loses access unless the recovery id was saved. Anyone holding that id can open that data.
+- The app shows two estimates. One uses the average price of the last bill. The other uses official slab rates and fixed charges, as published in February 2026, and leaves out GST, duty, FCA, QTA and surcharges. Later rate changes need an update in `tariff.py`.
+- The month that crosses 200 is assumed to be billed fully at unprotected rates. Months without a saved bill are assumed to be at or under 200, and the app says so. Lifeline rates are not included.
 - An appliance is assumed to draw its full wattage for the hours entered. ACs and refrigerators cycle on and off, so enter the hours they really run.
 - The forecast uses only the user's bills. It is not trained on national data and does not know the weather.
 - Tables are created automatically, but there are no database migrations yet.

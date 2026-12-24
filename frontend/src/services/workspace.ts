@@ -42,3 +42,13 @@ export function workspaceId(): string {
   }
   return id
 }
+
+const RECOVERY_ID = /^[A-Za-z0-9_-]{16,64}$/
+
+/** Opens a home saved on another phone or browser. Returns false when the id has the wrong shape. */
+export function restoreWorkspace(id: string): boolean {
+  if (!RECOVERY_ID.test(id)) return false
+  store.set('bb.workspace.own', id)
+  setMode('own')
+  return true
+}

@@ -2,6 +2,7 @@ import { Gauge, Trash2, TrendingUp } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ForecastChart, SavingsTrendChart } from '../components/charts'
+import { PhotoFill } from '../components/PhotoFill'
 import { UnitMeter } from '../components/UnitMeter'
 import {
   Badge, Button, buttonClass, Card, Empty, ErrorState, IconButton, Notice, NumberField, PageHeader, PageSkeleton, Table,
@@ -59,6 +60,12 @@ function ReadingForm({ readings, onSaved }: { readings: Reading[]; onSaved: () =
   return (
     <Card title={t.usage.addTitle}>
       <form onSubmit={submit} noValidate className="space-y-4">
+        <PhotoFill<{ reading_kwh: number | null }> kind="meter" onRead={({ reading_kwh }) => {
+          if (reading_kwh === null) return false
+          setValue(String(reading_kwh))
+          setShown(true)
+          return true
+        }} />
         <TextField type="date" label={t.common.date} value={date} max={latestDay} onChange={setDate} error={shown ? errors.date : undefined} />
         <NumberField label={t.usage.reading} hint={t.usage.readingHint} value={value} onChange={setValue} error={shown ? errors.value : undefined} placeholder={floor ? n0(floor.reading_kwh).replace(/,/g, '') : ''} />
         <Button type="submit" busy={busy} className="w-full">{t.usage.addButton}</Button>

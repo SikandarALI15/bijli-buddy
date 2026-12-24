@@ -62,13 +62,27 @@ export const ur: Dict = {
     empty: 'Apna meter shuru karein', emptyNote: 'Aaj meter ka number likhein, aur kal dobara. Hum batayenge ke limit mein rehne ke liye roz kitne units chalayein.', addReading: 'Meter reading likhein', changeLimit: 'Limit badlein',
   },
   guard: {
-    at: (units) => `${units} units par bill`, protected: 'Protected ghar', assumed: (n) => `Protected, 6 mein se ${n} bills se`, unprotected: 'Unprotected ghar', highLoad: 'Unprotected: load 5 kW ya zyada',
+    at: (units) => `${units} units par bill`, protected: 'Protected ghar', assumed: (n) => `Protected maana gaya: 6 mein se ${n} bills save`, unprotected: 'Unprotected ghar', highLoad: 'Unprotected: load 5 kW ya zyada',
     left: (n) => `200 se pehle ${n} units baqi`, crossed: 'Aap 200 units paar kar chuke hain', jump: (rs) => `200 ke baad sirf ek unit aur, bill ${rs} zyada.`, heading: (units, rs) => `Isi raftaar se: ${units} units, taqreeban ${rs}.`,
     recovery: (n) => `Dobara protected hone ke liye is mahine samet ${n} mahine 200 ya us se kam par khatam karein.`,
     noLoad: 'Fixed charges shamil nahi. Settings mein sanctioned load likhein.', load: (kw) => `${kw} kW load, February 2026 ke rates.`, excluded: 'Base andaza: GST, duty, fuel (FCA) aur quarterly (QTA) adjustment se asal bill badal sakta hai.',
+    slabRow: 'Official slab rates se',
     slabBill: (rs) => `Slab ke hisaab se: ${rs}`, keepsUnder: '200 se neeche rakhta hai', cycleSaving: 'is cycle ke base bill mein kami', cut: (units, now, after) => `Yeh cycle taqreeban ${units} units par khatam hoga. Base bill ${now} se ${after}.`,
     planNote: 'Is cycle ke base bill mein kami, agar 200 se neeche khatam karein.',
     plan: (units) => `Aap ab bhi taqreeban ${units} units par ruk sakte hain.`, planShort: (units) => `Muft tabdeeliyon se taqreeban ${units} units, phir bhi 200 se zyada.`, planBill: (now, after) => `Base bill ${now} se ${after} ho jayega.`,
+  },
+  photo: {
+    meter: 'Meter ki photo se parhein', bill: 'Bill ki photo se bharein', check: 'Photo se bhar diya. Save karne se pehle asal se milayein.', unreadable: 'Yeh saaf nahi parha gaya. Qareeb se, zyada roshni mein photo lein, ya khud likh dein.',
+    meterPrivacy: 'Photo Google Gemini ko bheji jati hai. Bijli Buddy isay save nahi karta.', billPrivacy: 'Photo Google Gemini ko bheji jati hai, aur Google isay apni services behtar karne mein istemal kar sakta hai. Pehle naam, pata aur account number chhupa dein. Bijli Buddy photo save nahi karta.',
+  },
+  check: {
+    title: 'Bill ki jaanch', compare: (when, billed, metered) => `${when}: bill mein ${billed} units, aap ki readings se taqreeban ${metered}.`, match: 'Dono milte hain.',
+    gap: (units, rs) => `Bill ${units} units zyada hai${rs ? `, yani base charges mein taqreeban ${rs}` : ''}. Reading ki tareekhein dekhein, phir bijli company se poochein.`,
+    crossed: (months) => `${months} mein 200 se zyada units.`, previousReading: (value) => `Bill par pichli reading: ${value}.`, printed: (status) => `Bill par likha hai: ${status}.`,
+  },
+  recovery: {
+    title: 'Recovery id', note: 'Yeh id kisi mehfooz jagah rakhein. Is se aap ka ghar doosre phone par, ya browser saaf hone ke baad khulta hai. Jis ke paas yeh id ho woh aap ka data dekh aur badal sakta hai.', copy: 'Id copy karein', copied: 'Recovery id copy ho gayi.', show: 'Dikhayein', hide: 'Chhupayein',
+    enter: 'Doosre phone ki id hai?', open: 'Woh ghar kholein', invalid: 'Yeh id poori nahi. Dobara copy karein.',
   },
   appliances: {
     title: 'Appliances', intro: 'Har cheez ke units aur kharcha dekhein.', add: 'Appliance shamil karein', editTitle: 'Appliance tabdeel karein', quick: 'Appliance chunein', name: 'Appliance ka naam', category: 'Qisam', watts: 'Wattage (W)', quantity: 'Tadaad', hours: 'Roz ke ghante', days: 'Mahine ke din', daysShort: 'din mahana',
@@ -83,10 +97,10 @@ export const ur: Dict = {
     privacy: 'Appliance pehchan-ne ke liye photo Google Gemini ko bheji jati hai, aur Google isay apni services behtar karne mein istemal kar sakta hai. Bijli Buddy photo save nahi karta. Photo mein log ya kaghzaat na aane dein.',
   },
   bill: {
-    title: 'Bill ka andaza', intro: 'Apne numbers se agle bill ka andaza lagayein.', disclaimer: 'Yeh andaza hai, K-Electric ya kisi company ka official bill nahi. Tax, fixed charges, fuel adjustment aur tariff slab se asal raqam badal sakti hai.',
+    title: 'Bill ka andaza', intro: 'Apne numbers se agle bill ka andaza lagayein.', disclaimer: 'Yeh andaza hai, K-Electric ya kisi company ka official bill nahi. GST, duty, fuel (FCA) aur quarterly (QTA) adjustment se asal raqam badal sakti hai.',
     calc: 'Bill ka hisaab', calcNote: 'Jo khana khali chhorein ge, us mein aap ka save kiya hua data lagega.', prevReading: 'Pichli meter reading', currReading: 'Abhi ki meter reading', daysBetween: 'Dono readings ke beech ke din', prevBill: 'Pichla bill (Rs)', prevUnits: 'Pichlay units', price: 'Fi unit rate (Rs)',
-    result: 'Bill ka andaza', needPrice: 'Pichla bill aur us ke units likhein, ya fi unit rate likhein.', needUnits: 'Meter readings ya appliances likhein.', expected: 'Mumkin units', perUnit: 'Average rate fi unit', change: 'Pichlay mahine ke muqable mein', more: 'zyada', less: 'kam', perAppliance: 'Har cheez ka kharcha', daysHint: 'Units 30 din ke hisaab se dikhaye gaye hain.',
-    history: 'Purane bills', historyNote: 'Teen ya zyada mahine likhein to trend ka andaza milta hai.', addBill: 'Bill shamil karein', emptyBills: 'Abhi koi bill save nahi.', perUnitShort: 'Fi unit', settings: 'Aap ke rates aur limit', settingsNote: 'Yeh values aap khud set karte hain. Yeh official tariff nahi.', manual: 'Apna fi unit rate (Rs)', manualHint: 'Khali chhorein to aap ke pichlay bill ka average lagega.',
+    result: 'Bill ka andaza, pichlay average rate se', needPrice: 'Pichla bill aur us ke units likhein, ya fi unit rate likhein.', needUnits: 'Meter readings ya appliances likhein.', expected: 'Mumkin units', perUnit: 'Average rate fi unit', change: 'Pichlay mahine ke muqable mein', more: 'zyada', less: 'kam', perAppliance: 'Har cheez ka kharcha', daysHint: 'Units 30 din ke hisaab se dikhaye gaye hain.',
+    history: 'Purane bills', historyNote: 'Teen ya zyada mahine likhein to trend ka andaza milta hai.', addBill: 'Bill shamil karein', emptyBills: 'Abhi koi bill save nahi.', perUnitShort: 'Fi unit', settings: 'Aap ke rates aur limit', settingsNote: 'Yeh values aap khud set karte hain. Official slab rates sirf 200 unit wale hisse mein lagte hain.', manual: 'Apna fi unit rate (Rs)', manualHint: 'Khali chhorein to aap ke pichlay bill ka average lagega.',
     limit: 'Mahine ki unit limit', limitHint: 'Bohat se ghar 200 ke andar rehna chahte hain, kyun ke is se upar har unit ka rate barh sakta hai. Apne bill par slab dekhein.', cycleDay: 'Billing cycle kis tareekh ko shuru hota hai', tou: 'Mere bill par Time of Use hai (peak aur off-peak units)', touNote: 'Yeh sirf tab on karein jab bill par peak aur off-peak units alag likhe hon.',
     peakRate: 'Peak rate (Rs)', offRate: 'Off-peak rate (Rs)', peakStart: 'Peak shuru', peakEnd: 'Peak khatam', effective: 'Rates kab se lagu hain', sourceNote: 'Yeh rates kahan se liye', sourcePlaceholder: 'Misaal: mera August ka bill', fill: (season) => `K-Electric ka waqt bharein, ${season}`, reported: 'Khabar ka zariya', checked: (date) => `${date} ko dekha gaya. Apne bill se milayein.`,
     source: { manual: 'aap ke apne rate', bill: 'aap ke pichlay bill', profile: 'aap ki shuru ki maloomat', entered_bill: 'aap ke likhe hue bill', tou: 'aap ke Time of Use rates', none: 'nahi likha' }, current: (rate, source) => `Rs ${rate} fi unit, ${source} se.`, noRate: 'Abhi koi rate nahi. Bill ya rate likhne ke baad kharcha nazar aye ga.',
@@ -123,7 +137,7 @@ export const ur: Dict = {
     rules: 'Jawab aap ke data se hisaab kar ke diye jate hain.', gemini: 'Numbers aap ke data se nikalte hain. Google Gemini jawab ke alfaaz behtar karta hai, is liye sawal aur jawab Google ko bheje jate hain.', byGemini: 'Alfaaz Gemini ke',
   },
   settings: {
-    title: 'Settings', profile: 'Aap ki maloomat', display: 'Display', light: 'Light', dark: 'Dark', data: 'Aap ka data', dataNote: 'Aap ka data is browser ki ek private id se jura hai. Browser ka data saaf karein ge to yeh wapas nahi milega.', erase: 'Mera sara data mitayein', eraseTitle: 'Sab kuch mita dein?', eraseNote: 'Appliances, bills, readings aur settings hamesha ke liye mit jayenge.', erased: 'Sara data mit gaya.', readOnlyDemo: 'Aap demo ghar badal rahe hain. Aap ka apna data mehfooz hai.',
+    title: 'Settings', profile: 'Aap ki maloomat', display: 'Display', light: 'Light', dark: 'Dark', data: 'Aap ka data', dataNote: 'Aap ka data is browser ki ek private id se jura hai. Browser ka data saaf ho jaye to isay kholne ke liye recovery id chahiye hogi.', erase: 'Mera sara data mitayein', eraseTitle: 'Sab kuch mita dein?', eraseNote: 'Appliances, bills, readings aur settings hamesha ke liye mit jayenge.', erased: 'Sara data mit gaya.', readOnlyDemo: 'Aap demo ghar badal rahe hain. Aap ka apna data mehfooz hai.',
   },
   categories: {
     ac: 'AC', inverter_ac: 'Inverter AC', refrigerator: 'Fridge', ceiling_fan: 'Chhat ka pankha', led_bulb: 'LED bulb', tube_light: 'Tube light', washing_machine: 'Washing machine', water_motor: 'Pani ki motor', iron: 'Istri', microwave: 'Microwave', television: 'TV', computer: 'Computer', other: 'Koi aur',

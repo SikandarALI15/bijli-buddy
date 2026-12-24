@@ -7,6 +7,7 @@ from app.models import MonthlyBill
 from app.schemas import BillEstimateIn, BillIn, BillOut, TariffIn, TariffOut
 from app.services.overview import HomeState, appliance_rows
 from app.services.pricing import average_cost_per_unit
+from app.services.tariff import slab_bill
 
 router = APIRouter(prefix="/api", tags=["Bills and prices"])
 
@@ -14,6 +15,12 @@ router = APIRouter(prefix="/api", tags=["Bills and prices"])
 @router.get("/bills", response_model=list[BillOut])
 def list_bills(user: CurrentUser):
     return user.bills
+
+
+@router.get("/bills/check")
+def check_latest_bill(state: State):
+    """Billed units against the user's own meter readings. check is null without enough readings."""
+    return {"check": state.bill_check(), "guard": state.guard}
 
 
 @router.post("/bills", response_model=BillOut, status_code=201)
@@ -86,6 +93,8 @@ def estimate_bill(data: BillEstimateIn, state: State):
         "units_between_readings": round(measured, 1) if measured is not None else None,
         "units_per_day": round(daily, 2) if daily is not None else None,
         "expected_units": round(units, 1) if units is not None else None, "units_basis": basis,
+        "slab_bill": slab_bill(units, state.guard["protected"], state.guard["load_kw"]).as_dict()
+        if units is not None and state.guard["applies"] else None,
         "estimated_bill": round(cost) if cost is not None else None,
         "previous_units": previous_units, "previous_bill": previous_bill,
         "units_change": round(units - previous_units, 1) if units is not None and previous_units else None,

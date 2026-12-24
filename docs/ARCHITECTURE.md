@@ -80,13 +80,19 @@ Each month is predicted by a model that has not seen it (leave-one-out). The ave
 
 **Assistant** (`services/assistant.py`): rules find the topic and build the answer. If Gemini is configured, it receives only the question and that answer, and may reword it. A reply holding any number that is not in the calculated answer is discarded.
 
+**200 Unit Guard** (`services/tariff.py`): a home is protected if none of the six months before this cycle was over 200 units and its sanctioned load is under 5 kW. Protected homes pay Rs 10.54 for units 1 to 100 and Rs 13.01 for 101 to 200. Otherwise one slab rate applies to all units. Fixed charges are the sanctioned load times the slab's rate. Business and Time of Use meters are skipped.
+
+**Cuts near 200** (`guard_cuts` in `services/recommendations.py`): each change is applied to the days left in the cycle, and the whole slab bill is compared before and after. Changes that end at or under 200 are ranked first.
+
+**Bill check** (`HomeState.bill_check`): the latest bill is compared with meter readings that cover at least 80% of its cycle. A gap is flagged above 5 units and 5%.
+
 **Photo recognition** (`services/photo_scan.py`): the browser shrinks the photo, which also removes its location data. The server sends it to Gemini, checks every returned field, and drops anything outside the allowed types and ranges. A wattage counts as "from label" only if Gemini read it in the photo. Otherwise the default for that type is used. The photo is neither stored nor logged.
 
 ## Sources for editable defaults
 
 - Wattages: [K-Electric appliance list](https://ke.com.pk/?p=2195). Tube light, iron and "other" are typical values.
 - Peak hours: [K-Electric statement reported by Hamariweb, July 2025](https://enews.hamariweb.com/pakistan/did-k-electric-change-peak-hours-official-statement-issued/), checked 24 December 2026. Offered as a button, never applied automatically.
-- No tariff rates are built in.
+- Slab rates and fixed charges: [NEPRA, February 2026](https://www.nepra.org.pk/tariff/Tariff/Ex-WAPDA%20DISCOS/2026/TRF-100%20XWDISCOS%20AND%20KE%20RATIONALIZATION%20OF%20TARIFF%2011-02-2026%202935-57.pdf) and the [IESCO tariff guide](https://www.iesco.com.pk/tariff-guide). Protected rule: [K-Electric FAQ](https://ke.com.pk/faqs/). Time of Use rates are not built in.
 
 ## Security
 

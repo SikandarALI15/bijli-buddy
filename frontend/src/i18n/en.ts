@@ -79,13 +79,27 @@ export const en = {
     addReading: 'Add meter reading', changeLimit: 'Change limit',
   },
   guard: {
-    at: (units: string) => `Bill at ${units} units`, protected: 'Protected home', assumed: (n: number) => `Protected, from ${n} of 6 bills`, unprotected: 'Unprotected home', highLoad: 'Unprotected: 5 kW load or more',
+    at: (units: string) => `Bill at ${units} units`, protected: 'Protected home', assumed: (n: number) => `Assumed protected: ${n} of 6 bills saved`, unprotected: 'Unprotected home', highLoad: 'Unprotected: 5 kW load or more',
     left: (n: string) => `${n} units left before 200`, crossed: 'You have crossed 200 units', jump: (rs: string) => `One more unit after 200 costs ${rs} extra.`, heading: (units: string, rs: string) => `At your pace: ${units} units, about ${rs}.`,
     recovery: (n: number) => `Finish ${n} ${n === 1 ? 'month' : 'months'} at or under 200, counting this one, to become protected again.`,
     noLoad: 'Fixed charges not included. Add your sanctioned load in Settings.', load: (kw: string) => `For a ${kw} kW load, February 2026 rates.`, excluded: 'Base estimate: GST, duty, fuel (FCA) and quarterly (QTA) adjustments can change the final bill.',
+    slabRow: 'By official slab rates',
     slabBill: (rs: string) => `Slab estimate: ${rs}`, keepsUnder: 'Keeps you under 200', cycleSaving: 'off this cycle’s base bill', cut: (units: string, now: string, after: string) => `This cycle ends near ${units} units. Base bill ${now} becomes ${after}.`,
     planNote: 'Off this cycle’s base bill, by finishing under 200 units.',
     plan: (units: string) => `You can still finish near ${units} units.`, planShort: (units: string) => `Free changes bring you to about ${units} units, still over 200.`, planBill: (now: string, after: string) => `Base bill ${now} becomes ${after}.`,
+  },
+  photo: {
+    meter: 'Read from meter photo', bill: 'Fill from bill photo', check: 'Filled from your photo. Compare it with the original before you save.', unreadable: 'We could not read this clearly. Try a closer, brighter photo, or type it by hand.',
+    meterPrivacy: 'The photo is sent to Google Gemini and is not kept by Bijli Buddy.', billPrivacy: 'The photo is sent to Google Gemini, and Google may use it to improve its services. Cover your name, address and account number first. Bijli Buddy does not keep it.',
+  },
+  check: {
+    title: 'Bill check', compare: (when: string, billed: string, metered: string) => `${when}: billed ${billed} units, your meter readings show about ${metered}.`, match: 'They agree.',
+    gap: (units: string, rs: string | null) => `The bill is ${units} units higher${rs ? `, about ${rs} in base charges` : ''}. Check the reading dates, then ask your electricity company.`,
+    crossed: (months: string) => `Over 200 units in ${months}.`, previousReading: (value: string) => `Previous reading on the bill: ${value}.`, printed: (status: string) => `Printed on the bill: ${status}.`,
+  },
+  recovery: {
+    title: 'Recovery id', note: 'Save this id somewhere private. It opens your home on another phone, or after clearing the browser. Anyone who has it can see and change your data.', copy: 'Copy id', copied: 'Recovery id copied.', show: 'Show', hide: 'Hide',
+    enter: 'Have an id from another phone?', open: 'Open that home', invalid: 'This id is not complete. Copy it again.',
   },
   appliances: {
     title: 'Appliances', intro: 'See the units and cost of everything you run.', add: 'Add appliance', editTitle: 'Edit appliance', quick: 'Pick an appliance',
@@ -106,13 +120,13 @@ export const en = {
   },
   bill: {
     title: 'Bill estimator', intro: 'Estimate your next bill from your own numbers.',
-    disclaimer: 'This is an estimate, not an official bill from K-Electric or any other company. Taxes, fixed charges, fuel adjustments and tariff slabs can change the final amount.',
+    disclaimer: 'This is an estimate, not an official bill from K-Electric or any other company. GST, duty, fuel (FCA) and quarterly (QTA) adjustments can change the final amount.',
     calc: 'Estimate a bill', calcNote: 'Leave a field empty to use what you have already saved.', prevReading: 'Previous meter reading', currReading: 'Current meter reading',
     daysBetween: 'Days between readings', prevBill: 'Previous bill (Rs)', prevUnits: 'Previous units', price: 'Price per unit (Rs)',
-    result: 'Estimated bill', needPrice: 'Add a previous bill and its units, or a price per unit.', needUnits: 'Add meter readings or appliances.', expected: 'Expected units', perUnit: 'Average cost per unit',
+    result: 'Estimated bill, at your last average rate', needPrice: 'Add a previous bill and its units, or a price per unit.', needUnits: 'Add meter readings or appliances.', expected: 'Expected units', perUnit: 'Average cost per unit',
     change: 'Compared with previous month', more: 'more', less: 'less', perAppliance: 'Cost by appliance', daysHint: 'Units are scaled to 30 days.',
     history: 'Past bills', historyNote: 'Three or more months unlock the trend forecast.', addBill: 'Add bill', emptyBills: 'No bills saved yet.', perUnitShort: 'Per unit',
-    settings: 'Your prices and limit', settingsNote: 'You control these values. Nothing here is an official tariff.', manual: 'Fixed price per unit (Rs)', manualHint: 'Leave empty to use the average of your latest bill.',
+    settings: 'Your prices and limit', settingsNote: 'You control these values. The official slab rates are used only in the 200-unit guard.', manual: 'Fixed price per unit (Rs)', manualHint: 'Leave empty to use the average of your latest bill.',
     limit: 'Monthly unit limit', limitHint: 'Many homes aim for 200, because crossing it can raise the rate on every unit. Check the slab on your bill.', cycleDay: 'Billing cycle starts on day',
     tou: 'My bill shows Time of Use (peak and off-peak units)', touNote: 'Turn this on only if your bill has separate peak and off-peak units.',
     peakRate: 'Peak rate (Rs)', offRate: 'Off-peak rate (Rs)', peakStart: 'Peak starts', peakEnd: 'Peak ends', effective: 'Rates effective from', sourceNote: 'Where these rates came from', sourcePlaceholder: 'For example: my August bill',
@@ -163,7 +177,7 @@ export const en = {
     rules: 'Answers are calculated from your data.', gemini: 'Numbers are calculated from your data. Google Gemini rewords the answer, so your question and that answer are sent to Google.', byGemini: 'Reworded by Gemini',
   },
   settings: {
-    title: 'Settings', profile: 'Your details', display: 'Display', light: 'Light', dark: 'Dark', data: 'Your data', dataNote: 'Your entries are linked to a private id in this browser. Clearing browser data removes your access to them.',
+    title: 'Settings', profile: 'Your details', display: 'Display', light: 'Light', dark: 'Dark', data: 'Your data', dataNote: 'Your entries are linked to a private id in this browser. If you clear browser data, you need your recovery id to open them again.',
     erase: 'Erase all my data', eraseTitle: 'Erase everything?', eraseNote: 'This deletes your appliances, bills, readings and settings for good.', erased: 'All data erased.', readOnlyDemo: 'You are editing the demo home. Your own data is not affected.',
   },
   categories: {
