@@ -1,8 +1,9 @@
-from datetime import date
+from datetime import date, timedelta
+from types import SimpleNamespace
 
 import pytest
 
-from app.services.solar import bill_under, check_credit
+from app.services.solar import bill_under, check_credit, cleaning
 
 MONTH = {"month": "2026-08-01", "imported_kwh": 300, "exported_kwh": 400}
 
@@ -139,3 +140,70 @@ def test_solar_can_be_removed_and_is_erased_with_the_home(client):
     setup(client)
     assert client.delete("/api/profile").status_code == 204
     assert client.get("/api/solar").json()["system"] is None
+
+
+FULL = {"imported_kwh": 215, "exported_kwh": 55, "generated_kwh": 160}
+
+
+def test_saving_compares_the_same_use_without_panels(client):
+    month = setup(client, month=FULL)
+    # 320 units at Rs 36.46, against 215 bought at Rs 33.10 less 55 sold at Rs 8.13.
+    assert (month["used_kwh"], month["without_solar"], month["results"][0]["net"]) == (320, 11667, 6669)
+    assert month["saving"] == 11667 - 6669
+    assert month["solar_share_percent"] == 33
+
+
+def test_no_saving_is_claimed_without_enough_facts(client):
+    assert setup(client)["saving"] is None
+    assert setup(client, "unknown", month=FULL)["saving"] is None
+
+
+def test_payback_uses_seen_savings(client):
+    setup(client, month=FULL, cost_pkr=300_000)
+    result = client.get("/api/solar").json()["payback"]
+    assert (result["months"], result["monthly_saving"], result["years"]) == (1, 4998, 5.0)
+    client.put("/api/solar", json={"agreement": "new"})
+    assert client.get("/api/solar").json()["payback"]["years"] is None
+
+
+def test_changes_since_the_month_before(client):
+    setup(client, month=FULL)
+    client.post("/api/solar/months", json=MONTH | FULL | {"month": "2026-07-01", "imported_kwh": 200, "generated_kwh": 196})
+    latest, first = client.get("/api/solar").json()["months"]
+    assert latest["changes"][0] == "You bought 15 more units from the grid than in Jul 2026."
+    assert "Your panels made 36 fewer units." in latest["changes"] and first["changes"] == []
+    assert "zyada" in client.get("/api/solar?lang=ur").json()["months"][0]["changes"][0]
+
+
+def test_cleaning_and_agreement_reminders(demo):
+    demo.put("/api/solar", json={"agreement": "old", "last_cleaned": "2026-08-27", "agreement_ends": "2026-12-01"})
+    care = demo.get("/api/solar").json()["care"]
+    assert care["cleaning"] == {"last_cleaned": "2026-08-27", "days": 14, "every_days": 14, "due": True, "loss_percent": None}
+    assert care["agreement"] == {"ends": "2026-12-01", "days_left": 82, "soon": True}
+    assert demo.post("/api/solar/cleaned").json()["care"]["cleaning"]["days"] == 0
+    assert demo.put("/api/solar", json={"agreement": "old", "last_cleaned": "2026-09-11"}).status_code == 422
+
+
+@pytest.mark.parametrize("city, today, every, loss", [
+    ("Lahore", date(2026, 11, 11), 7, 8), ("Lahore", date(2026, 7, 11), 14, None), ("Karachi", date(2026, 11, 11), 14, None),
+])
+def test_dust_figure_is_only_for_lahore_in_the_dry_season(city, today, every, loss):
+    user = SimpleNamespace(solar=SimpleNamespace(last_cleaned=today - timedelta(days=10)), profile=SimpleNamespace(city=city))
+    result = cleaning(SimpleNamespace(user=user, as_of=today))
+    assert (result["days"], result["every_days"], result["loss_percent"]) == (10, every, loss)
+
+
+def test_sample_is_only_for_the_demo_home(client):
+    assert client.post("/api/solar/sample").status_code == 409
+
+
+def test_sample_solar_home(demo):
+    data = demo.post("/api/solar/sample").json()
+    assert demo.post("/api/solar/sample").status_code == 200
+    latest = data["months"][0]
+    assert len(data["months"]) == 6 and latest["credit_check"] == "lower" and latest["panels"]["low"] is True
+    # 12 V x 180 Ah x 50% is 1.08 kWh, or 1.2 with charging losses. 55 units over 31 days is 1.8 a day.
+    assert data["battery"] == {"name": "Home UPS", "needed_kwh": 1.2, "spare_per_day": 1.8, "fill_percent": 100}
+    assert demo.get("/api/dashboard").json()["has_solar"] is True
+    demo.post("/api/demo/reset")
+    assert demo.get("/api/dashboard").json()["has_solar"] is False

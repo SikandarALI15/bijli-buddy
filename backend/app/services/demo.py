@@ -8,9 +8,11 @@ import numpy as np
 from sqlalchemy.orm import Session
 
 from app.models import (
-    Appliance, BatteryConfiguration, MeterReading, MonthlyBill, OutageRecord, SavingsSimulation, User,
+    Appliance, BatteryConfiguration, MeterReading, MonthlyBill, OutageRecord, SavingsSimulation, SolarMonth, SolarSystem,
+    User,
 )
 from app.services import recommendations as recs
+from app.services.solar import NEW_RATE
 from app.services.tariff import slab_bill
 
 AS_OF = date(2026, 9, 10)
@@ -103,3 +105,23 @@ def load_demo(db: Session, user: User) -> None:
     user.simulations.append(SavingsSimulation(
         appliance_name="Bedroom AC", current_hours=4, new_hours=3, current_kwh=118.8, new_kwh=89.1, kwh_saved=29.7,
         pkr_saved=round(29.7 * user.bills[-1].amount_pkr / user.bills[-1].units)))
+
+
+# Invented 2 kW rooftop: (month, imported, exported, generated). August output and credit are low on purpose,
+# so the demo shows both checks.
+_SOLAR_MONTHS = [
+    (date(2026, 3, 1), 120, 150, 286), (date(2026, 4, 1), 135, 135, 275), (date(2026, 5, 1), 160, 120, 268),
+    (date(2026, 6, 1), 185, 95, 236), (date(2026, 7, 1), 200, 70, 196), (date(2026, 8, 1), 215, 55, 160),
+]
+_AUGUST_CREDIT = 210
+
+
+def add_sample_solar(user: User) -> None:
+    """The demo home with panels. Kept out of load_demo, whose story is a home without them."""
+    user.solar = SolarSystem(
+        agreement="new", size_kw=2, approved_kw=2, agreement_ends=date(2031, 2, 28), last_cleaned=date(2026, 8, 12),
+        cost_pkr=320_000)
+    user.solar_months.extend(
+        SolarMonth(month=month, imported_kwh=bought, exported_kwh=sold, generated_kwh=made,
+                   credit_pkr=_AUGUST_CREDIT if month.month == 8 else round(sold * NEW_RATE))
+        for month, bought, sold, made in _SOLAR_MONTHS)

@@ -5,8 +5,8 @@ import {
   Tooltip, XAxis, YAxis,
 } from 'recharts'
 import { useApp } from '../context/AppContext'
-import type { DailyPoint, Forecast, MonthlyPoint, Report } from '../services/types'
-import { day, n0, n1, pkr } from '../utils/format'
+import type { DailyPoint, Forecast, MonthlyPoint, Report, SolarMonth } from '../services/types'
+import { day, month, n0, n1, pkr } from '../utils/format'
 import { Card, IconButton, Table } from './ui'
 
 const AXIS = { tick: { fill: 'var(--muted)', fontSize: 12 }, tickLine: false, axisLine: false } as const
@@ -139,6 +139,59 @@ export function BillTrendChart({ data }: { data: MonthlyPoint[] }) {
           <Tooltip cursor={{ stroke: 'var(--line)' }} content={(props) => <Tip {...props} render={(row: MonthlyPoint) => <><b>{pkr(row.amount!)}</b><br />{row.label}{row.estimated && ` (${t.common.estimate})`}</>} />} />
           <Area type="monotone" dataKey="amount" stroke="var(--teal)" strokeWidth={2} fill="var(--teal)" fillOpacity={0.1} dot={EndDot('var(--teal)')} animationDuration={500} />
         </ComposedChart>
+      </Frame>
+    </ChartCard>
+  )
+}
+
+/** Units a home used, split by where they came from. Months without a generation reading are left out. */
+export function SolarMixChart({ data }: { data: SolarMonth[] }) {
+  const { t } = useApp()
+  const s = t.solar
+  const rows = data.filter((row) => row.self_used_kwh !== null).slice(0, 12).reverse().map((row) => ({
+    label: month(row.month), solar: row.self_used_kwh!, grid: row.imported_kwh, sold: row.exported_kwh,
+  }))
+  type Row = (typeof rows)[number]
+  return (
+    <ChartCard title={s.mix} note={s.mixNote} empty={!rows.length && s.mixEmpty}
+      table={{ head: [t.common.month, s.ownSolar, s.fromGrid, s.toGrid], rows: rows.map((row) => [row.label, n0(row.solar), n0(row.grid), n0(row.sold)]).reverse() }}>
+      <Frame label={s.mix}>
+        <BarChart data={rows} margin={MARGIN}>
+          <CartesianGrid vertical={false} stroke="var(--grid)" />
+          <XAxis dataKey="label" {...AXIS} tickFormatter={short} minTickGap={12} />
+          <YAxis {...AXIS} width={40} tickFormatter={compact} />
+          <Tooltip cursor={HOVER} content={(props) => <Tip {...props} render={(row: Row) => (
+            <><b>{row.label}</b><br />{s.ownSolar}: {n0(row.solar)}<br />{s.fromGrid}: {n0(row.grid)}<br />{s.toGrid}: {n0(row.sold)}</>
+          )} />} />
+          <Bar dataKey="solar" stackId="used" fill="var(--teal)" stroke="var(--surface)" strokeWidth={2} maxBarSize={24} animationDuration={500} />
+          <Bar dataKey="grid" stackId="used" fill="var(--brand)" stroke="var(--surface)" strokeWidth={2} radius={[4, 4, 0, 0]} maxBarSize={24} animationDuration={500} />
+        </BarChart>
+      </Frame>
+      <Legend items={[{ color: 'var(--teal)', label: s.ownSolar }, { color: 'var(--brand)', label: s.fromGrid }]} />
+    </ChartCard>
+  )
+}
+
+export function SolarSavingChart({ data }: { data: SolarMonth[] }) {
+  const { t } = useApp()
+  const s = t.solar
+  const rows = data.filter((row) => row.saving !== null).slice(0, 12).reverse().map((row) => ({
+    label: month(row.month), saving: row.saving!, without: row.without_solar!, net: row.results[0].net!,
+  }))
+  type Row = (typeof rows)[number]
+  return (
+    <ChartCard title={s.savingChart} note={s.savingChartNote} empty={!rows.length && s.savingEmpty}
+      table={{ head: [t.common.month, s.withoutSolar, s.withSolar, s.saved], rows: rows.map((row) => [row.label, n0(row.without), n0(row.net), n0(row.saving)]).reverse() }}>
+      <Frame label={s.savingChart}>
+        <BarChart data={rows} margin={MARGIN}>
+          <CartesianGrid vertical={false} stroke="var(--grid)" />
+          <XAxis dataKey="label" {...AXIS} tickFormatter={short} minTickGap={12} />
+          <YAxis {...AXIS} width={44} tickFormatter={compact} />
+          <Tooltip cursor={HOVER} content={(props) => <Tip {...props} render={(row: Row) => (
+            <><b>{s.saved}: {pkr(row.saving)}</b><br />{row.label}<br />{s.withoutSolar}: {pkr(row.without)}<br />{s.withSolar}: {pkr(row.net)}</>
+          )} />} />
+          <Bar dataKey="saving" fill="var(--teal)" radius={[4, 4, 0, 0]} maxBarSize={24} animationDuration={500} />
+        </BarChart>
       </Frame>
     </ChartCard>
   )

@@ -1,8 +1,9 @@
 import { Sun, Trash2 } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
+import { SolarOverview } from '../components/SolarOverview'
 import {
   Badge, Button, Card, Confirm, ErrorState, IconButton, Notice, NumberField, PageHeader, PageSkeleton, SelectField, Table,
-  TextField,
+  Tabs, TextField,
 } from '../components/ui'
 import { useApp } from '../context/AppContext'
 import { useApi } from '../hooks/useApi'
@@ -15,11 +16,12 @@ const AGREEMENTS: SolarAgreement[] = ['none', 'old', 'new', 'unknown']
 const CREDIT_TONE = { match: 'good', lower: 'warning', new_rate: 'warning', higher: 'info', carried: 'info' } as const
 
 function SetupForm({ data, onSaved }: { data: SolarData; onSaved: () => void }) {
-  const { t, notify, notifyError } = useApp()
+  const { t, profile, notify, notifyError } = useApp()
   const s = t.solar
   const [form, setForm] = useState({
     agreement: data.system?.agreement ?? '', size_kw: data.system?.size_kw?.toString() ?? '',
     approved_kw: data.system?.approved_kw?.toString() ?? '', export_rate_pkr: data.system?.export_rate_pkr?.toString() ?? '',
+    agreement_ends: data.system?.agreement_ends ?? '', last_cleaned: data.system?.last_cleaned ?? '', cost_pkr: data.system?.cost_pkr?.toString() ?? '',
   })
   const [shown, setShown] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -30,6 +32,7 @@ function SetupForm({ data, onSaved }: { data: SolarData; onSaved: () => void }) 
     agreement: form.agreement ? undefined : t.errors.required, size_kw: checkNumber(form.size_kw, { above: 0, max: 1000 }, t),
     approved_kw: connected ? checkNumber(form.approved_kw, { above: 0, max: 1000 }, t) : undefined,
     export_rate_pkr: canSetRate ? checkNumber(form.export_rate_pkr, { above: 0, max: 1000 }, t) : undefined,
+    last_cleaned: form.last_cleaned > profile!.as_of ? t.usage.future : undefined, cost_pkr: checkNumber(form.cost_pkr, { above: 0, max: 1_000_000_000 }, t),
   }
   const visible = shown ? errors : ({} as Partial<typeof errors>)
 
@@ -42,6 +45,7 @@ function SetupForm({ data, onSaved }: { data: SolarData; onSaved: () => void }) 
       await api.put('/solar', {
         agreement: form.agreement, size_kw: toNumber(form.size_kw), approved_kw: connected ? toNumber(form.approved_kw) : null,
         export_rate_pkr: canSetRate ? toNumber(form.export_rate_pkr) : null,
+        agreement_ends: (canSetRate && form.agreement_ends) || null, last_cleaned: form.last_cleaned || null, cost_pkr: toNumber(form.cost_pkr),
       })
       notify(t.common.saved)
       onSaved()
@@ -66,6 +70,11 @@ function SetupForm({ data, onSaved }: { data: SolarData; onSaved: () => void }) 
           <NumberField label={s.rate} optional value={form.export_rate_pkr} onChange={set('export_rate_pkr')} error={visible.export_rate_pkr}
             placeholder={String(form.agreement === 'old' ? old_rate : new_rate)} hint={s.rateHint} />
         )}
+        <div className="grid gap-4 sm:grid-cols-2">
+          {canSetRate && <TextField type="date" label={s.ends} optional value={form.agreement_ends} onChange={set('agreement_ends')} placeholder="YYYY-MM-DD" />}
+          <TextField type="date" label={s.cleaned} optional value={form.last_cleaned} max={profile!.as_of} onChange={set('last_cleaned')} error={visible.last_cleaned} placeholder="YYYY-MM-DD" />
+          <NumberField label={s.cost} hint={s.costHint} optional value={form.cost_pkr} onChange={set('cost_pkr')} error={visible.cost_pkr} />
+        </div>
         <Button type="submit" busy={busy} className="w-full">{t.common.save}</Button>
       </form>
       <p className="text-muted mt-4 text-xs leading-relaxed">
@@ -189,33 +198,12 @@ function LatestMonth({ item }: { item: SolarMonth }) {
   )
 }
 
-function Daytime({ data }: { data: SolarData }) {
-  const { t } = useApp()
-  const s = t.solar
-  const plan = data.daytime!
-  const agreement = data.system!.agreement
-  return (
-    <Card title={s.daytime} note={s.daytimeNote}>
-      {plan.items.length > 0 ? (
-        <>
-          <ul className="mb-3 space-y-1 text-sm">
-            {plan.items.map((item) => (
-              <li key={item.name} className="flex justify-between gap-4"><span>{item.name}</span><span className="font-semibold tabular-nums">{n1(item.kwh)} {t.common.units}</span></li>
-            ))}
-          </ul>
-          <Notice tone={plan.saving ? 'good' : 'info'}>
-            {agreement === 'old' ? s.daytimeOld : plan.saving ? s.daytimeSaving(pkr(plan.saving), n2(plan.gain_per_unit!)) : s.daytimeUnits(n1(plan.kwh))}
-          </Notice>
-        </>
-      ) : <p className="text-muted text-sm">{plan.needs_time ? s.daytimeNeedsTime : s.daytimeNone}</p>}
-    </Card>
-  )
-}
-
 export default function Solar() {
-  const { t, notify, notifyError } = useApp()
+  const { t, profile, notify, notifyError } = useApp()
   const { data, failed, reload } = useApi<SolarData>('/solar')
   const [removing, setRemoving] = useState(false)
+  const [tab, setTab] = useState<'overview' | 'bills' | 'setup'>('overview')
+  const [loading, setLoading] = useState(false)
   if (!data) return failed ? <ErrorState onRetry={reload} /> : <PageSkeleton />
   const s = t.solar
 
@@ -227,6 +215,19 @@ export default function Solar() {
       notifyError(error)
     }
     void reload()
+  }
+
+  async function loadSample() {
+    setLoading(true)
+    try {
+      await api.post('/solar/sample')
+      setTab('overview')
+      await reload()
+    } catch (error) {
+      notifyError(error)
+    } finally {
+      setLoading(false)
+    }
   }
 
   async function removeSystem() {
@@ -243,17 +244,37 @@ export default function Solar() {
   return (
     <>
       <PageHeader title={s.title} intro={s.intro} />
-      <div className="grid items-start gap-4 lg:grid-cols-[1fr_1.4fr]">
-        <div className="min-w-0 space-y-4">
-          <SetupForm key={data.system ? 'saved' : 'new'} data={data} onSaved={reload} />
-          {data.warnings.map((item) => <Notice key={item.text} tone={item.tone}>{item.text}</Notice>)}
+      {!data.system ? (
+        <div className="grid items-start gap-4 lg:grid-cols-[1fr_1.2fr]">
+          <Card>
+            <div className="flex items-start gap-3">
+              <span className="bg-brand-soft text-brand-ink grid size-11 shrink-0 place-items-center rounded-xl"><Sun size={22} aria-hidden /></span>
+              <div>
+                <h2 className="font-semibold">{s.whyTitle}</h2>
+                <p className="text-muted mt-1 mb-3 text-sm">{s.whyNote}</p>
+                <ul className="space-y-2 text-sm">
+                  <li><Badge tone="plain">{s.schemes.old}</Badge> {s.exampleOld}</li>
+                  <li><Badge tone="plain">{s.schemes.new}</Badge> {s.exampleNew}</li>
+                </ul>
+                {profile!.is_demo && (
+                  <div className="mt-5">
+                    <Button variant="amber" icon={Sun} busy={loading} onClick={() => void loadSample()}>{s.sample}</Button>
+                    <p className="text-muted mt-2 text-xs">{s.sampleNote}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </Card>
+          <SetupForm data={data} onSaved={() => { setTab('bills'); void reload() }} />
         </div>
-        <div className="min-w-0 space-y-4">
-          {data.system ? (
-            <>
+      ) : (
+        <>
+          <Tabs tabs={[['overview', s.tabs.overview], ['bills', s.tabs.bills], ['setup', s.tabs.setup]]} value={tab} onChange={setTab} />
+          {tab === 'overview' && <SolarOverview data={data} onChanged={reload} onAddMonth={() => setTab('bills')} />}
+          {tab === 'bills' && (
+            <div className="grid items-start gap-4 lg:grid-cols-2">
               <MonthForm onSaved={reload} />
               {data.months.length > 0 && <LatestMonth item={data.months[0]} />}
-              <Daytime data={data} />
               {data.months.length > 0 && (
                 <Card title={s.history}>
                   <Table numeric={[1, 2, 3]} head={[t.common.month, s.fromGrid, s.toGrid, s.netShort, '']} rows={data.months.map((item) => [
@@ -263,25 +284,19 @@ export default function Solar() {
                   ])} />
                 </Card>
               )}
-              <Button variant="ghost" icon={Trash2} onClick={() => setRemoving(true)}>{s.remove}</Button>
-            </>
-          ) : (
-            <Card>
-              <div className="flex items-start gap-3">
-                <span className="bg-brand-soft text-brand-ink grid size-11 shrink-0 place-items-center rounded-xl"><Sun size={22} aria-hidden /></span>
-                <div>
-                  <h2 className="font-semibold">{s.whyTitle}</h2>
-                  <p className="text-muted mt-1 mb-3 text-sm">{s.whyNote}</p>
-                  <ul className="space-y-2 text-sm">
-                    <li><Badge tone="plain">{s.schemes.old}</Badge> {s.exampleOld}</li>
-                    <li><Badge tone="plain">{s.schemes.new}</Badge> {s.exampleNew}</li>
-                  </ul>
-                </div>
-              </div>
-            </Card>
+            </div>
           )}
-        </div>
-      </div>
+          {tab === 'setup' && (
+            <div className="grid items-start gap-4 lg:grid-cols-2">
+              <SetupForm data={data} onSaved={reload} />
+              <div className="space-y-4">
+                {data.warnings.map((item) => <Notice key={item.text} tone={item.tone}>{item.text}</Notice>)}
+                <Button variant="ghost" icon={Trash2} onClick={() => setRemoving(true)}>{s.remove}</Button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
       {removing && <Confirm title={s.removeTitle} note={s.removeNote} action={t.common.delete} onConfirm={removeSystem} onClose={() => setRemoving(false)} />}
     </>
   )

@@ -54,6 +54,8 @@ Interactive documentation with every field is at `/docs` when the backend is run
 | GET | `/api/solar` | Solar setup, monthly import and export with bill estimates, and daytime suggestions. |
 | PUT | `/api/solar` | Save the agreement type, panel size and an optional export rate. |
 | DELETE | `/api/solar` | Forget the panels and every solar month. |
+| POST | `/api/solar/cleaned` | Record that the panels were cleaned today. |
+| POST | `/api/solar/sample` | Add invented panels to the demo home. 409 for a real home. |
 | POST | `/api/solar/months` | Save one billing month. Saving the same month again replaces it. |
 | DELETE | `/api/solar/months/{month_id}` | Delete Month |
 

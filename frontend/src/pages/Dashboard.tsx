@@ -1,24 +1,12 @@
-import { ArrowRight, CircleCheck, CircleDashed } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { ArrowRight, CircleCheck, CircleDashed, SolarPanel } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { BillTrendChart, BreakdownChart, DailyChart, MonthlyChart } from '../components/charts'
 import { UnitMeter } from '../components/UnitMeter'
-import { Badge, Card, ErrorState, Notice, PageSkeleton } from '../components/ui'
+import { Badge, buttonClass, Card, ErrorState, Notice, PageSkeleton, Stat } from '../components/ui'
 import { useApp } from '../context/AppContext'
 import { useApi } from '../hooks/useApi'
 import type { Dashboard as Data } from '../services/types'
 import { day, month, n0, n1, n2, pkr } from '../utils/format'
-
-function Stat({ label, value, note, children }: { label: string; value: string | null; note: string; children?: ReactNode }) {
-  return (
-    <div className="border-line bg-surface flex flex-col rounded-2xl border p-4 sm:p-5">
-      <h2 className="text-muted text-sm font-medium">{label}</h2>
-      <p className={`mt-1.5 text-xl font-bold tracking-tight tabular-nums sm:text-2xl ${value === null ? 'text-muted' : ''}`}>{value ?? '–'}</p>
-      {children}
-      <p className="text-muted mt-auto pt-1.5 text-xs leading-relaxed sm:text-sm">{note}</p>
-    </div>
-  )
-}
 
 export default function Dashboard() {
   const { t } = useApp()
@@ -35,6 +23,7 @@ export default function Dashboard() {
         <h1 className="text-2xl font-bold tracking-tight">{d.hello(data.name)}</h1>
         {data.is_demo && <Badge tone="warning">{t.common.demoData}</Badge>}
         <p className="text-muted w-full text-sm">{d.asOf(day(data.as_of))}</p>
+        {data.has_solar && <Link to="/solar" className={`${buttonClass('secondary')} mt-1`}><SolarPanel size={17} aria-hidden /> {t.solar.openDashboard}</Link>}
       </header>
 
       <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">

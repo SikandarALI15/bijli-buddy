@@ -14,6 +14,9 @@ class SolarSystemIn(Schema):
     size_kw: SystemSize | None = None
     approved_kw: SystemSize | None = None
     export_rate_pkr: Rate | None = None
+    agreement_ends: Annotated[date, Field(ge=date(2015, 1, 1), le=date(2100, 1, 1))] | None = None
+    last_cleaned: Annotated[date, Field(ge=date(2000, 1, 1))] | None = None
+    cost_pkr: Annotated[float, Field(gt=0, le=1_000_000_000)] | None = None
 
 
 class SolarMonthIn(Schema):

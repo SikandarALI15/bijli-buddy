@@ -19,6 +19,9 @@ class SolarSystem(Base):
     size_kw: Mapped[float | None] = mapped_column(Float)
     approved_kw: Mapped[float | None] = mapped_column(Float)
     export_rate_pkr: Mapped[float | None] = mapped_column(Float)  # overrides the published rate
+    agreement_ends: Mapped[date | None] = mapped_column(Date)
+    last_cleaned: Mapped[date | None] = mapped_column(Date)
+    cost_pkr: Mapped[float | None] = mapped_column(Float)
 
     user: Mapped["User"] = relationship(back_populates="solar")  # noqa: F821
 

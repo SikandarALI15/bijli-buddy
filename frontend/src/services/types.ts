@@ -243,6 +243,7 @@ export interface Dashboard {
   } | null
   progress: Progress
   unit_watch: UnitWatch | null
+  has_solar: boolean
   guard: Guard
   messages: Message[]
   charts: {
@@ -465,6 +466,11 @@ export interface SolarMonth {
   credit_pkr: number | null
   priced: boolean
   results: SolarResult[]
+  /** The same use bought entirely from the grid. Null without a generation reading. */
+  without_solar: number | null
+  saving: number | null
+  solar_share_percent: number | null
+  changes: string[]
   credit_check: 'match' | 'lower' | 'higher' | 'carried' | 'new_rate' | null
   used_kwh: number | null
   self_used_kwh: number | null
@@ -473,9 +479,16 @@ export interface SolarMonth {
 }
 
 export interface SolarData {
-  system: { agreement: SolarAgreement; size_kw: number | null; approved_kw: number | null; export_rate_pkr: number | null } | null
+  system: { agreement: SolarAgreement; size_kw: number | null; approved_kw: number | null; export_rate_pkr: number | null
+    agreement_ends: string | null; last_cleaned: string | null; cost_pkr: number | null } | null
   published: { old_rate: number; new_rate: number; source: string; source_url: string; new_scheme_starts: string }
   months: SolarMonth[]
   daytime: { items: { name: string; kwh: number }[]; kwh: number; needs_time: number; saving: number | null; gain_per_unit: number | null } | null
   warnings: { tone: 'warning' | 'info'; text: string }[]
+  care: {
+    cleaning: { last_cleaned: string | null; days: number | null; every_days: number; due: boolean; loss_percent: number | null }
+    agreement: { ends: string; days_left: number; soon: boolean } | null
+  } | null
+  battery: { name: string; needed_kwh: number; spare_per_day: number; fill_percent: number } | null
+  payback: { months: number; total_saved: number; monthly_saving: number; cost: number | null; years: number | null } | null
 }

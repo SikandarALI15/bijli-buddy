@@ -352,7 +352,7 @@ def build_dashboard(state: HomeState, lang: Lang) -> dict:
                           "monthly_kwh": top["monthly_kwh"], "share_percent": top["share_percent"],
                           "monthly_cost": top["monthly_cost"]} if top else None,
         "progress": progress(state), "unit_watch": state.unit_watch, "guard": state.guard, "messages": messages(state, lang),
-        "forecast": state.forecast,
+        "forecast": state.forecast, "has_solar": state.user.solar is not None,
         "charts": {
             "daily": daily_chart(state), "monthly": monthly_chart(state),
             "appliances": [{"name": row["appliance"].name, "category": row["appliance"].category,

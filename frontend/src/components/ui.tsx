@@ -57,6 +57,17 @@ export function Card({ title, note, action, children, className = '' }: { title?
   )
 }
 
+export function Stat({ label, value, note, children }: { label: string; value: string | null; note: string; children?: ReactNode }) {
+  return (
+    <div className="border-line bg-surface flex flex-col rounded-2xl border p-4 sm:p-5">
+      <h2 className="text-muted text-sm font-medium">{label}</h2>
+      <p className={`mt-1.5 text-xl font-bold tracking-tight tabular-nums sm:text-2xl ${value === null ? 'text-muted' : ''}`}>{value ?? '–'}</p>
+      {children}
+      <p className="text-muted mt-auto pt-1.5 text-xs leading-relaxed sm:text-sm">{note}</p>
+    </div>
+  )
+}
+
 export function PageHeader({ title, intro, action }: { title: string; intro: string; action?: ReactNode }) {
   return (
     <header className="mb-5 flex flex-wrap items-end justify-between gap-3">

@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Response
 from app.api.deps import CurrentUser, Db, Language, State, owned
 from app.models import SolarMonth, SolarSystem
 from app.schemas import SolarMonthIn, SolarSystemIn
+from app.services.demo import add_sample_solar
 from app.services.overview import HomeState
 from app.services.solar import build_solar
 
@@ -18,7 +19,10 @@ def read_solar(state: State, lang: Language):
 
 
 @router.put("")
-def save_system(data: SolarSystemIn, user: CurrentUser, db: Db, lang: Language):
+def save_system(data: SolarSystemIn, state: State, db: Db, lang: Language):
+    user = state.user
+    if data.last_cleaned and data.last_cleaned > state.as_of:
+        raise HTTPException(422, "The cleaning date cannot be in the future.")
     if user.solar is None:
         user.solar = SolarSystem()
     for name, value in data.model_dump().items():
@@ -34,6 +38,29 @@ def remove_solar(user: CurrentUser, db: Db):
     user.solar_months.clear()
     db.commit()
     return Response(status_code=204)
+
+
+@router.post("/cleaned")
+def mark_cleaned(state: State, db: Db, lang: Language):
+    """Record that the panels were cleaned today."""
+    if state.user.solar is None:
+        raise HTTPException(409, "Save your solar setup first.")
+    state.user.solar.last_cleaned = state.as_of
+    db.commit()
+    return build_solar(state, lang)
+
+
+@router.post("/sample")
+def load_sample(user: CurrentUser, db: Db, lang: Language):
+    """Add invented panels to the demo home. Never touches a real home."""
+    if not user.is_demo:
+        raise HTTPException(409, "Sample solar data is only for the demo home.")
+    user.solar = None
+    user.solar_months.clear()
+    db.flush()
+    add_sample_solar(user)
+    db.commit()
+    return build_solar(HomeState(user), lang)
 
 
 @router.post("/months", status_code=201)
