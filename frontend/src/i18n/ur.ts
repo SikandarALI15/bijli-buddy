@@ -5,7 +5,7 @@ export const ur: Dict = {
   tagline: 'Bijli bachayein. Bill ghatayein. Tayyar rahein.',
   nav: {
     dashboard: 'Dashboard', appliances: 'Appliances', bill: 'Bill', save: 'Bachat', usage: 'Istemal', backup: 'Backup',
-    outages: 'Load-shedding', solar: 'Solar', assistant: 'Madadgar', settings: 'Settings', more: 'Mazeed', main: 'Main menu',
+    outages: 'Load-shedding', solar: 'Solar', assistant: 'Madadgar', settings: 'Settings', guide: 'Tarika', more: 'Mazeed', main: 'Main menu',
   },
   common: {
     units: 'units', perMonth: 'mahana', perDay: 'roz', hours: 'ghante', save: 'Save karein', cancel: 'Rehne dein', delete: 'Delete karein',
@@ -90,6 +90,20 @@ export const ur: Dict = {
     start: 'Aam taur par kab chalate hain', startHint: 'Is se peak hours ka hisaab hota hai.', peak: 'Roz ke peak ghante', peakHint: 'Khali chhorein to shuru hone ke waqt se hisaab hoga.', schedule: 'Waqt aur peak hours',
     wattNote: 'Default wattage andazay hain. Apni appliance ka label dekhein, kyun ke asal istemal model, umar aur mausam se badalta hai.', wattSource: 'Defaults K-Electric ki appliances ki list se', fridgeHint: 'Sirf woh ghante likhein jab motor chalti hai, aam taur par 8 se 12, poore 24 nahi.', acHint: 'AC beech mein rukta hai to poori wattage har waqt nahi leta. Agar aap ka AC aksar rukta hai to ghante kam likhein.',
     share: 'Hissa', cost: 'Mahana kharcha', usage: 'Istemal', empty: 'Abhi koi appliance nahi', emptyNote: 'Bari cheezon se shuru karein: AC, fridge, pankhay aur pani ki motor.', deleteTitle: (name) => `${name} delete karein?`, deleteNote: 'Is ke units aap ke andazay se nikal jayenge.', peakUse: (h) => `roz ${h} peak ghante`, assumedPeak: 'andaza', preview: (units) => `Yeh mahine ke taqreeban ${units} units leta hai.`,
+  },
+  guide: {
+    title: 'App istemal karne ka tarika', intro: 'Sirf paanch qadam. Pichla bill aur meter ka number paas rakhein.',
+    steps: [
+      ['Apni appliances likhein', 'AC, pankhay, fridge aur motor shamil karein, aur likhein ke roz kitne ghante chalte hain. Aam watts pehle se likhe hote hain, aap badal sakte hain. Agar “Photo se shamil karein” nazar aaye to tasveer bhi le sakte hain.', 'Appliances kholein'],
+      ['Pichla bill likhein', 'Bill se units aur raqam dekh kar likh dein. Phir app aap ke apne rate se rupay dikhati hai. Ho sake to 6 mahine ke bill likhein, taake pata chale ke aap protected rate par hain ya nahi.', 'Bill kholein'],
+      ['Meter ka number likhein', 'Meter par kWh wala number dekhein aur point ke baad wale hindse chhor dein. Save karein, phir kal dobara likhein. Do readings se pata chalta hai ke roz kitne units lagte hain.', 'Istemal kholein'],
+      ['Dashboard dekhein', 'Yahan dekhein ke 200 se pehle kitne units baqi hain, roz kitne chala sakte hain, aur bill kitna aa sakta hai. 200 se upar jaane lagein to app pehle hi bata deti hai.', 'Dashboard kholein'],
+      ['Bijli bachayein', 'Koi mashwara chunein aur dekhein kitne units aur rupay bachenge. “Theek hai, yeh karte hain” dabayein to aap ki list khud update ho jati hai. Appliances mein tafseel kholein to kam bijli wale products bhi milenge.', 'Bachat kholein'],
+    ],
+    routineTitle: 'Is ke baad',
+    routine: ['Har ek do din baad meter ka number likhein. Bas chand second lagte hain.', 'Naya bill aaye to Bill ke page par likh dein.', 'Settings se apni recovery id save kar lein, taake doosre phone par bhi apna data khol sakein.', 'Sab raqmein andaza hain. Official bill mukhtalif ho sakta hai.'],
+    extrasTitle: 'Jab zaroorat ho',
+    extras: [['Backup', 'UPS ki battery kitni der chalegi'], ['Load-shedding', 'Bijli jaane ka record rakhein'], ['Solar', 'Jin gharon mein solar panels hain'], ['Madadgar', 'Apni bijli ke baare mein sawal poochein']],
   },
   swap: {
     details: 'Tafseel aur kam bijli wale products', power: 'Power', voltage: 'Voltage', supply: '220 se 240 V, 50 Hz (ghar ki aam supply)', quantity: 'Tadaad', units: 'Mahine ke units', cost: 'Mahine ka kharcha',

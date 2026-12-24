@@ -17,6 +17,7 @@ const Backup = lazy(() => import('./pages/Backup'))
 const Outages = lazy(() => import('./pages/Outages'))
 const Solar = lazy(() => import('./pages/Solar'))
 const Assistant = lazy(() => import('./pages/Assistant'))
+const Guide = lazy(() => import('./pages/Guide'))
 const Settings = lazy(() => import('./pages/Settings'))
 
 export default function App() {
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="/outages" element={<Outages />} />
           <Route path="/solar" element={<Solar />} />
           <Route path="/assistant" element={<Assistant />} />
+          <Route path="/guide" element={<Guide />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

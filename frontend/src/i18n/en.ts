@@ -3,7 +3,7 @@ export const en = {
   tagline: 'Save electricity. Reduce bills. Stay prepared.',
   nav: {
     dashboard: 'Dashboard', appliances: 'Appliances', bill: 'Bill', save: 'Save', usage: 'Usage', backup: 'Backup',
-    outages: 'Outages', solar: 'Solar', assistant: 'Assistant', settings: 'Settings', more: 'More', main: 'Main menu',
+    outages: 'Outages', solar: 'Solar', assistant: 'Assistant', settings: 'Settings', guide: 'How to use', more: 'More', main: 'Main menu',
   },
   common: {
     units: 'units', perMonth: 'a month', perDay: 'a day', hours: 'hours', save: 'Save', cancel: 'Cancel', delete: 'Delete',
@@ -112,6 +112,20 @@ export const en = {
     share: 'Share', cost: 'Monthly cost', usage: 'Usage', empty: 'No appliances yet', emptyNote: 'Start with the big ones: AC, fridge, fans and water motor.',
     deleteTitle: (name: string) => `Delete ${name}?`, deleteNote: 'Its units will be removed from your estimates.', peakUse: (h: string) => `${h} peak hours a day`,
     assumedPeak: 'assumed', preview: (units: string) => `This uses about ${units} units a month.`,
+  },
+  guide: {
+    title: 'How to use Bijli Buddy', intro: 'Five steps. You need your last bill and the number on your meter.',
+    steps: [
+      ['Add your appliances', 'Add your AC, fans, fridge and motor, and the hours each one runs. The usual watts are filled in, and you can change them. If you see “Add by photo”, you can also take a picture.', 'Open Appliances'],
+      ['Add your last bill', 'Copy the units and the amount from your bill. The app then shows costs in rupees at your own rate. Add six months of bills if you have them, so it can check whether you are on the protected rate.', 'Open Bill'],
+      ['Write your meter number', 'Read the kWh number on your meter and leave out the digits after the point. Save it, then do the same tomorrow. Two readings show how many units you use in a day.', 'Open Usage'],
+      ['Check your dashboard', 'See how many units are left before 200, how many you can use each day, and what the bill may be. If you are heading over 200, you get a warning.', 'Open Dashboard'],
+      ['Use less', 'Pick a change and see the units and rupees it saves. Tap “I will do this” and your appliance list updates. In Appliances, open the details to see products that use less power.', 'Open Save'],
+    ] as [string, string, string][],
+    routineTitle: 'After that',
+    routine: ['Write the meter number every day or two. It takes a few seconds.', 'When a new bill arrives, add it on the Bill page.', 'Save your recovery id from Settings, so you can open your data on another phone.', 'All figures are estimates. Your official bill can be different.'],
+    extrasTitle: 'When you need them',
+    extras: [['Backup', 'How long your UPS battery will last'], ['Outages', 'Keep a record of load-shedding'], ['Solar', 'For homes with solar panels'], ['Assistant', 'Ask a question about your electricity']] as [string, string][],
   },
   swap: {
     details: 'Details and lower-power options', power: 'Power', voltage: 'Voltage', supply: '220 to 240 V, 50 Hz (standard home supply)', quantity: 'Quantity', units: 'Units a month', cost: 'Cost a month',

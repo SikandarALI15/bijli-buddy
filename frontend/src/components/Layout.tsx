@@ -1,9 +1,9 @@
 import {
-  Activity, BatteryCharging, EllipsisVertical, LayoutDashboard, MessageCircle, Moon, PiggyBank, Plug, PowerOff,
+  Activity, BatteryCharging, CircleHelp, EllipsisVertical, LayoutDashboard, MessageCircle, Moon, PiggyBank, Plug, PowerOff,
   ReceiptText, Settings, SolarPanel, Sun, Zap, type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { day } from '../utils/format'
 import { Modal } from './ui'
@@ -12,7 +12,7 @@ const ITEMS = [
   ['/', 'dashboard', LayoutDashboard], ['/appliances', 'appliances', Plug], ['/bill', 'bill', ReceiptText],
   ['/save', 'save', PiggyBank], ['/usage', 'usage', Activity], ['/backup', 'backup', BatteryCharging],
   ['/outages', 'outages', PowerOff], ['/solar', 'solar', SolarPanel], ['/assistant', 'assistant', MessageCircle],
-  ['/settings', 'settings', Settings],
+  ['/guide', 'guide', CircleHelp], ['/settings', 'settings', Settings],
 ] as const satisfies readonly (readonly [string, string, LucideIcon])[]
 
 export function Brand({ onNavy = false }: { onNavy?: boolean }) {
@@ -102,6 +102,9 @@ export function Layout({ children }: { children: ReactNode }) {
       <header className="border-line bg-surface/90 sticky top-0 z-20 flex items-center justify-between gap-2 border-b px-4 py-2 backdrop-blur lg:justify-end lg:px-8">
         <div className="lg:hidden"><Brand /></div>
         <div className="flex items-center gap-1">
+          <Link to="/guide" className="text-brand-ink hover:bg-raised flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold whitespace-nowrap">
+            <CircleHelp size={18} aria-hidden /> {t.nav.guide}
+          </Link>
           <div className="hidden sm:block"><LanguageSwitch /></div>
           <ThemeButton />
         </div>

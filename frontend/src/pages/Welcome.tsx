@@ -1,9 +1,10 @@
-import { Activity, BatteryCharging, Play, Plug } from 'lucide-react'
+import { Activity, BatteryCharging, CircleHelp, Play, Plug } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Brand, LanguageSwitch } from '../components/Layout'
+import { GuideSteps } from '../components/GuideSteps'
 import { UnitMeter } from '../components/UnitMeter'
-import { Badge, Button } from '../components/ui'
+import { Badge, Button, Modal } from '../components/ui'
 import { useApp } from '../context/AppContext'
 import type { ActiveGuard, UnitWatch } from '../services/types'
 
@@ -27,6 +28,7 @@ export default function Welcome() {
   const { t, openDemo, openOwn, profile } = useApp()
   const navigate = useNavigate()
   const [busy, setBusy] = useState<'demo' | 'own'>()
+  const [guide, setGuide] = useState(false)
   const returning = profile?.onboarded && !profile.is_demo
 
   async function demo() {
@@ -56,7 +58,8 @@ export default function Welcome() {
                 <Button icon={Play} busy={busy === 'demo'} disabled={Boolean(busy)} onClick={demo} className="px-5">{t.demo.load}</Button>
                 <Button variant="secondary" busy={busy === 'own'} disabled={Boolean(busy)} onClick={own} className="px-5">{returning ? t.welcome.continue : t.welcome.own}</Button>
               </div>
-              <p className="text-muted mt-3 text-sm">{t.welcome.demoNote}</p>
+              <Button variant="ghost" icon={CircleHelp} onClick={() => setGuide(true)} className="mt-3 -ml-4">{t.guide.title}</Button>
+              <p className="text-muted mt-1 text-sm">{t.welcome.demoNote}</p>
             </div>
             <figure>
               <UnitMeter watch={SAMPLE} guard={SAMPLE_GUARD} actions={false} />
@@ -78,6 +81,7 @@ export default function Welcome() {
           </ul>
         </main>
         <footer className="border-line text-muted border-t py-6 text-sm">{t.welcome.privacy}</footer>
+        {guide && <Modal title={t.guide.title} onClose={() => setGuide(false)}><GuideSteps links={false} /></Modal>}
       </div>
     </div>
   )
