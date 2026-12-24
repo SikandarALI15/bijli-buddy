@@ -90,9 +90,10 @@ def _ask(image_base64: str, mime_type: str, lang: Lang, model: str, settings: Se
 
 def _with_defaults(item: _Seen, lang: Lang) -> dict[str, Any]:
     default = next(row for row in reference_data()["appliances"] if row["category"] == item.category)
+    name = item.name.strip()[:80]
     return {
         "category": item.category,
-        "name": item.name.strip()[:80] or default["name_ur" if lang == "ur" else "name_en"],
+        "name": name[:1].upper() + name[1:] or default["name_ur" if lang == "ur" else "name_en"],
         "wattage": item.label_watts or default["wattage"],
         "wattage_source": "label" if item.label_watts else "typical",
         "quantity": item.quantity,

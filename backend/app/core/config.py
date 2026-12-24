@@ -24,11 +24,11 @@ class Settings(BaseSettings):
 
     # Optional. The assistant uses its built-in rules when no key is set.
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-3.8-flash"
-    gemini_timeout_seconds: float = 12.0
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_timeout_seconds: float = 8.0
     # Tried for photos when the main model is busy, over its quota or retired.
-    gemini_fallback_model: str = "gemini-3.5-flash-lite"
-    gemini_photo_timeout_seconds: float = 30.0
+    gemini_fallback_model: str = "gemini-3.8-flash"
+    gemini_photo_timeout_seconds: float = 25.0
 
     # Built frontend, served by the API in the single-container deployment.
     frontend_dist: str = str(PROJECT_DIR / "frontend" / "dist")

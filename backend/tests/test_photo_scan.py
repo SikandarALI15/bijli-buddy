@@ -52,7 +52,7 @@ def test_bad_entries_are_skipped_and_empty_photos_are_fine():
 
 @pytest.mark.parametrize("first", [(429, "x"), (503, "x"), (404, "x"), (200, "not json"), (200, "{}")])
 def test_backup_model_is_tried(first):
-    items, seen = scan(first, (200, reply({"category": "iron", "name": "Istri"})), lang="ur")
+    items, seen = scan(first, (200, reply({"category": "iron", "name": "istri"})), lang="ur")
     assert items[0]["name"] == "Istri" and "/backup:" in str(seen[1].url)
 
 
