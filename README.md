@@ -141,4 +141,4 @@ TEST_DATABASE_URL=postgresql://user:password@localhost:5432/empty_test_db pytest
 - The forecast uses only the user's bills. It is not trained on national data and does not know the weather.
 - Tables are created automatically, but there are no database migrations yet.
 - Photo recognition can be wrong, so nothing is saved until the user has checked it. The photo goes to Google, whose free plan may use it to improve its services. Bijli Buddy does not store it.
-- Automated tests use simulated Gemini replies. With a live key, photo recognition was checked by hand on three pictures: one drawn AC label and two room photos.
+- Automated tests use simulated Gemini replies. With a live key, photo reading was checked by hand on a drawn AC label, a drawn meter, a drawn bill and two room photos. It has not been tested on real meters or real bills yet.

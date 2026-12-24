@@ -73,6 +73,7 @@ export const ur: Dict = {
   },
   photo: {
     meter: 'Meter ki photo se parhein', bill: 'Bill ki photo se bharein', check: 'Photo se bhar diya. Save karne se pehle asal se milayein.', unreadable: 'Yeh saaf nahi parha gaya. Qareeb se, zyada roshni mein photo lein, ya khud likh dein.',
+    odd: (value) => `Humne ${value} parha, jo pichli reading se mel nahi khata. Save karne se pehle theek karein. Laal rang ka aakhri number na likhein.`,
     meterPrivacy: 'Photo Google Gemini ko bheji jati hai. Bijli Buddy isay save nahi karta.', billPrivacy: 'Photo Google Gemini ko bheji jati hai, aur Google isay apni services behtar karne mein istemal kar sakta hai. Pehle naam, pata aur account number chhupa dein. Bijli Buddy photo save nahi karta.',
   },
   check: {

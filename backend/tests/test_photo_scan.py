@@ -5,7 +5,7 @@ import pytest
 
 from app.api.routes import appliances
 from app.core.config import Settings, get_settings
-from app.services.photo_scan import ScanLimiter, ScanUnavailable, read_document, scan_photo
+from app.services.photo_scan import ScanLimiter, ScanUnavailable, check_reading, read_document, scan_photo
 
 SETTINGS = Settings(gemini_api_key="test-key", gemini_model="main", gemini_fallback_model="backup")
 PHOTO = {"image_base64": "A" * 400, "mime_type": "image/jpeg"}
@@ -89,12 +89,21 @@ def test_endpoint_rejects_other_files(client, change):
 
 
 @pytest.mark.parametrize(("text", "expected"), [
-    ('{"reading_kwh": 14521}', 14521), ('{"reading_kwh": "14,521"}', 14521), ('{"reading_kwh": null}', None),
-    ('{"reading_kwh": -4}', None), ('{"reading_kwh": "about 900"}', None),
+    ('{"digits": "014521", "last_digit_differs": false}', 14521), ('{"digits": "0145213", "last_digit_differs": true}', 14521),
+    ('{"digits": "14521.3", "last_digit_differs": true}', 14521), ('{"digits": null}', None), ('{"digits": "14S21"}', None),
 ])
 def test_meter_photo(text, expected):
     client, _ = gemini((200, text))
     assert read_document("meter", "QUJD", "image/jpeg", SETTINGS, client) == {"reading_kwh": expected}
+
+
+@pytest.mark.parametrize(("reading", "last", "expected"), [
+    (14986, 14979, (14986, True)), (149863, 14979, (14986, True)), (149863, None, (149863, True)),
+    (90000, 14979, (90000, False)), (14000, 14979, (14000, False)), (None, 14979, (None, True)),
+])
+def test_reading_is_checked_against_the_last_one(reading, last, expected):
+    result = check_reading(reading, last, 1)
+    assert (result["reading_kwh"], result["plausible"]) == expected
 
 
 def test_bill_photo_keeps_only_known_and_valid_fields():

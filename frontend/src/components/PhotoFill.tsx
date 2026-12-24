@@ -6,8 +6,9 @@ import { api, serverMessage } from '../services/api'
 import { encodePhoto } from '../utils/photo'
 import { Button, Notice } from './ui'
 
-/** Reads a meter or bill photo into a form. The user checks the values and saves them. Hidden without a Gemini key. */
-export function PhotoFill<T>({ kind, onRead }: { kind: 'meter' | 'bill'; onRead: (result: T) => boolean }) {
+/** onRead fills the form. It returns false when nothing was readable, or a warning to show.
+ *  Reads a meter or bill photo into a form. The user checks the values and saves them. Hidden without a Gemini key. */
+export function PhotoFill<T>({ kind, onRead }: { kind: 'meter' | 'bill'; onRead: (result: T) => boolean | string }) {
   const { t } = useApp()
   const { data: ai } = useApi<{ gemini_configured: boolean }>('/assistant')
   const input = useRef<HTMLInputElement>(null)
@@ -23,7 +24,9 @@ export function PhotoFill<T>({ kind, onRead }: { kind: 'meter' | 'bill'; onRead:
       const photo = await encodePhoto(file).catch(() => null)
       if (!photo) return setNote({ tone: 'warning', text: t.scan.badFile })
       const { data } = await api.post<T>(`/photos/${kind}`, photo, { timeout: 75_000 })
-      setNote(onRead(data) ? { tone: 'good', text: t.photo.check } : { tone: 'warning', text: t.photo.unreadable })
+      const outcome = onRead(data)
+      if (typeof outcome === 'string') setNote({ tone: 'warning', text: outcome })
+      else setNote(outcome ? { tone: 'good', text: t.photo.check } : { tone: 'warning', text: t.photo.unreadable })
     } catch (error) {
       setNote({ tone: 'warning', text: serverMessage(error) ?? t.photo.unreadable })
     } finally {

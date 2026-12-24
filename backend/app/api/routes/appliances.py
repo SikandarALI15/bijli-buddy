@@ -8,7 +8,7 @@ from app.core.i18n import Lang, pick
 from app.models import Appliance, User
 from app.schemas import ApplianceIn, ApplianceOut, PhotoIn
 from app.services.overview import HomeState, appliance_rows
-from app.services.photo_scan import ScanUnavailable, limiter, read_document, scan_photo
+from app.services.photo_scan import ScanUnavailable, check_reading, limiter, read_document, scan_photo
 from app.services.reference import reference_data
 
 router = APIRouter(prefix="/api", tags=["Appliances"])
@@ -73,9 +73,14 @@ def scan_appliances(data: PhotoIn, user: CurrentUser, lang: Language):
 
 
 @router.post("/photos/{kind}")
-def read_photo(kind: Literal["meter", "bill"], data: PhotoIn, user: CurrentUser, lang: Language):
+def read_photo(kind: Literal["meter", "bill"], data: PhotoIn, state: State, lang: Language):
     """Read a meter or a bill photo. Unreadable values are null, and the user confirms the rest before saving."""
-    return _with_gemini(user.id, lang, lambda settings: read_document(kind, data.image_base64, data.mime_type, settings))
+    result = _with_gemini(state.user.id, lang, lambda settings: read_document(kind, data.image_base64, data.mime_type, settings))
+    if kind == "bill":
+        return result
+    last = state.user.readings[-1] if state.user.readings else None
+    return check_reading(result["reading_kwh"], last.reading_kwh if last else None,
+                         (state.as_of - last.reading_date).days if last else 0)
 
 
 @router.put("/appliances/{appliance_id}")

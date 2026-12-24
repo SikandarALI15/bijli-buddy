@@ -90,6 +90,7 @@ export const en = {
   },
   photo: {
     meter: 'Read from meter photo', bill: 'Fill from bill photo', check: 'Filled from your photo. Compare it with the original before you save.', unreadable: 'We could not read this clearly. Try a closer, brighter photo, or type it by hand.',
+    odd: (value: string) => `We read ${value}, which does not fit your last reading. Correct it before you save. Leave out a red last digit.`,
     meterPrivacy: 'The photo is sent to Google Gemini and is not kept by Bijli Buddy.', billPrivacy: 'The photo is sent to Google Gemini, and Google may use it to improve its services. Cover your name, address and account number first. Bijli Buddy does not keep it.',
   },
   check: {
