@@ -1,6 +1,6 @@
 # Deployment
 
-A live copy runs on Render at https://bijli-buddy.onrender.com, from the included blueprint. Hosting plans and prices change, so check the current terms of each service.
+A live copy runs on Render at https://bijli-buddy.onrender.com. Hosting plans and prices change, so check the current terms of each service.
 
 ## Option A: one container
 
@@ -54,6 +54,6 @@ Page addresses are already handled by `vercel.json` and `public/_redirects`.
 
 ## After deploying
 
-1. Open `/health` on the backend. It should return `"status":"ok"`.
+1. Open `/health` on the backend. It should return `"status":"ok"` and `"database":"postgresql"`. If it says `sqlite` on a host with a temporary disk, entries are lost at every restart, so set `DATABASE_URL`.
 2. Load the demo, reload the page, and check that the data stays.
 3. Serve only over HTTPS, because the workspace id is what protects each person's data.

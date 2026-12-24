@@ -16,7 +16,8 @@ def add_bill(client, units=400, amount=20_000, month=None):
 
 
 def test_health(client):
-    assert client.get("/health").json()["status"] == "ok"
+    body = client.get("/health").json()
+    assert body["status"] == "ok" and body["database"] in ("sqlite", "postgresql")
 
 
 # --- Profile ---

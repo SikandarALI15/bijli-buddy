@@ -69,7 +69,7 @@ def health(db: Db):
     except SQLAlchemyError:
         logger.exception("Health check failed")
         raise HTTPException(503, "The database is not reachable.") from None
-    return {"status": "ok", "version": settings.app_version}
+    return {"status": "ok", "version": settings.app_version, "database": db.get_bind().dialect.name}
 
 
 for module in (profile, appliances, billing, usage, savings, resilience):
