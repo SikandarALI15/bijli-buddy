@@ -1,11 +1,13 @@
 import { Compass } from 'lucide-react'
+import { useEffect } from 'react'
 import { GuideExtras, GuideSteps } from '../components/GuideSteps'
 import { HowToVideo } from '../components/HowToVideo'
 import { Button, Card, PageHeader } from '../components/ui'
 import { useApp } from '../context/AppContext'
 
 export default function Guide() {
-  const { t, startTour } = useApp()
+  const { t, startTour, markGuideSeen } = useApp()
+  useEffect(markGuideSeen, [markGuideSeen])
   return (
     <div className="max-w-3xl">
       <PageHeader title={t.guide.title} intro={t.guide.intro} action={<Button icon={Compass} onClick={startTour}>{t.tour.start}</Button>} />

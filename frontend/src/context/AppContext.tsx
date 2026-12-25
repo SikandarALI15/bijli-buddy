@@ -30,6 +30,9 @@ interface AppState {
   touring: boolean
   startTour: () => void
   endTour: () => void
+  /** The guide button glows until the guide or its video has been opened. */
+  guideSeen: boolean
+  markGuideSeen: () => void
   toast?: Toast
   notify: (text: string, bad?: boolean) => void
   notifyError: (error: unknown) => void
@@ -45,6 +48,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile>()
   const [profileFailed, setProfileFailed] = useState(false)
   const [session, setSession] = useState(0)
+  const [guideSeen, setGuideSeen] = useState(() => store.get('bb.guide') !== null)
   const [touring, setTouring] = useState(false)
   const [toast, setToast] = useState<Toast>()
   const t = lang === 'ur' ? ur : en
@@ -121,14 +125,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [reloadProfile])
 
   const startTour = useCallback(() => setTouring(true), [])
+  const markGuideSeen = useCallback(() => {
+    store.set('bb.guide', '1')
+    setGuideSeen(true)
+  }, [])
   const endTour = useCallback(() => setTouring(false), [])
 
   const value = useMemo<AppState>(
     () => ({
       lang, setLang, t, theme, toggleTheme, profile, profileFailed, reloadProfile, session, openDemo, openOwn,
-      touring, startTour, endTour, toast, notify, notifyError,
+      touring, startTour, endTour, guideSeen, markGuideSeen, toast, notify, notifyError,
     }),
-    [lang, setLang, t, theme, toggleTheme, profile, profileFailed, reloadProfile, session, openDemo, openOwn, touring, startTour, endTour, toast, notify, notifyError],
+    [lang, setLang, t, theme, toggleTheme, profile, profileFailed, reloadProfile, session, openDemo, openOwn, touring, startTour, endTour, guideSeen, markGuideSeen, toast, notify, notifyError],
   )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

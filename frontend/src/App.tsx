@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { FirstVisit } from './components/FirstVisit'
 import { Layout } from './components/Layout'
 import { Tour } from './components/Tour'
 import { ErrorState, PageSkeleton, ToastView } from './components/ui'
@@ -69,6 +70,7 @@ export default function App() {
         />
         <Route path="*" element={profile.onboarded ? <Layout>{page}</Layout> : <Navigate to="/welcome" replace />} />
       </Routes>
+      {pathname !== '/onboarding' && <FirstVisit />}
       {touring && profile.onboarded && <Tour />}
       <ToastView />
     </>

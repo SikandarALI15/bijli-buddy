@@ -112,11 +112,28 @@
   }
 }
 
+/* A glowing amber outline that draws the eye to the guide. With reduced motion only the outline stays. */
+@utility beckon {
+  border: 2px solid var(--color-amber);
+  animation: beckon 1.4s ease-out infinite;
+}
+
+@keyframes beckon {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-amber) 75%, transparent);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
