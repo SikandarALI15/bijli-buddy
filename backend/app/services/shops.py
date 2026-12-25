@@ -24,6 +24,7 @@ logger = logging.getLogger(__name__)
 FRESH_SECONDS = 30 * 60
 RETRY_SECONDS = 5 * 60
 MAX_CACHED = 200
+LEAST_SAVING = 0.10
 MAX_BYTES = 6_000_000
 TIMEOUT = httpx.Timeout(9.0, connect=5.0)
 
@@ -94,7 +95,7 @@ def named_kind(name: str) -> Kind | None:
 
 
 # "30W", "30 Watts", "30-Watt". A digit glued to letters, as in the model number GS-12FITH2W, is not a wattage.
-_WATTS = re.compile(r"(?<![\w.\-])(\d{1,4}(?:\.\d+)?)\s*-?\s*w(?:att)?s?\b", re.IGNORECASE)
+_WATTS = re.compile(r"(?<![\w.\-])(\d{1,4}(?:\.\d+)?)\s*-?\s*w(?:att)?s?\b(?:\s*x\s*([1-9])\b)?", re.IGNORECASE)
 _LABELLED = re.compile(
     r"(?P<before>.{0,14})\b(?P<label>input power|power input|rated power(?: input)?|power consumption|(?:washing |wash )?motor)"
     r"\s*(?P<unit>\(\s*k?w(?:atts?)?\s*\))?\s*(?:-?\s*(?P<mode>cooling|heating))?\s*(?P<unit2>\(\s*k?w(?:atts?)?\s*\))?\s*[:\-–]?\s*"
@@ -108,7 +109,7 @@ def plain(text: str) -> str:
 
 def printed_watts(name: str, details: str) -> float | None:
     """The highest wattage the shop prints for the product, so a saving is never overstated."""
-    in_name = [float(value) for value in _WATTS.findall(name)]
+    in_name = [float(value) * int(times or 1) for value, times in _WATTS.findall(name)]
     if in_name:
         return max(in_name)
     found = []
@@ -186,8 +187,8 @@ class ShopSearch:
             self._cache[key] = (now, checked, products)
         return checked, products
 
-    def find(self, kind: Kind, below_watts: float) -> Found | None:
-        """In-stock products under the given wattage, cheapest first. None when no shop answered."""
+    def find(self, kind: Kind, current_watts: float) -> Found | None:
+        """In-stock products that use at least 10% fewer watts, best value first. None when no shop answered."""
         with ThreadPoolExecutor(max_workers=len(kind.queries)) as pool:
             replies = list(pool.map(lambda pair: (pair[0], *self._products(*pair)), kind.queries))
         answered = [reply for reply in replies if reply[2] is not None]
@@ -200,12 +201,13 @@ class ShopSearch:
                     continue
                 parts = urlsplit(url)
                 watts = printed_watts(name, details)
-                if watts is None or not kind.least_watts <= watts < below_watts or price <= 0 or (parts.scheme, parts.hostname) != ("https", shop.host):
+                if watts is None or not kind.least_watts <= watts <= current_watts * (1 - LEAST_SAVING) or price <= 0 or (parts.scheme, parts.hostname) != ("https", shop.host):
                     continue
                 offers.setdefault(url, Offer(name[:120], watts, round(price), shop.name, url))
         # The same model in another colour is one choice, not two.
         models: dict[tuple[str, str], Offer] = {}
-        for offer in sorted(offers.values(), key=lambda offer: (offer.price_pkr, offer.watts)):
+        # Rupees paid for each watt saved, which is also the order in which they pay for themselves.
+        for offer in sorted(offers.values(), key=lambda offer: (offer.price_pkr / (current_watts - offer.watts), offer.price_pkr)):
             models.setdefault((offer.shop, re.split(r"[(,]", offer.name)[0].strip().lower()), offer)
         return Found(tuple(models.values()), min(checked for _, checked, _ in answered))
 

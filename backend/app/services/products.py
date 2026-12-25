@@ -50,6 +50,7 @@ PRODUCTS = [
 MAX_WATTS_FOR_SIZE = {"ac": 1600, "inverter_ac": 1100}
 # For these, fewer watts means more time or less light, so a replacement does not do the same job for less.
 NO_SEARCH = {"iron": "heating", "microwave": "heating", "water_motor": "motor", "led_bulb": "led"}
+NO_SEARCH_NAMES = ((r"geyser|gizer|heater|kettle|toaster|oven|fryer|stove|chul[h]?a|istri|\biron|hot ?plate|rod\b", "heating"), (r"pump|motor", "motor"))
 
 
 MAX_SHOWN = 4
@@ -109,9 +110,13 @@ def _ac_ton(appliance: Appliance) -> float:
     return 1 if appliance.wattage <= one else 1.5 if appliance.wattage <= one_and_half else 2
 
 
+def _no_search(appliance: Appliance) -> str | None:
+    if appliance.category == "other":
+        return next((reason for words, reason in NO_SEARCH_NAMES if re.search(words, appliance.name, re.IGNORECASE)), None)
+    return NO_SEARCH.get(appliance.category)
+
+
 def _kind(appliance: Appliance) -> Kind | None:
-    if appliance.category in NO_SEARCH:
-        return None
     if appliance.category in MAX_WATTS_FOR_SIZE:
         return ac_kind(_ac_ton(appliance))
     if appliance.category in ("other", "computer"):
@@ -121,7 +126,8 @@ def _kind(appliance: Appliance) -> Kind | None:
 
 def live_alternatives(state: HomeState, appliance: Appliance, lang: Lang, shops: ShopSearch | None) -> dict:
     """Ask the shops now. Products from the saved list fill the gaps, and stand alone when no shop answers."""
-    kind = _kind(appliance)
+    blocked = _no_search(appliance)
+    kind = None if blocked else _kind(appliance)
     found = shops.find(kind, appliance.wattage) if kind and shops else None
     products = [
         {"name": offer.name, "shop": offer.shop, "url": offer.url, "in_stock": True, "live": True, "note": ""}
@@ -133,6 +139,6 @@ def live_alternatives(state: HomeState, appliance: Appliance, lang: Lang, shops:
         products += [item for item in _saved_list(state, appliance, lang) if item["url"] not in live_urls][:MAX_SHOWN - len(products)]
     reason = None
     if not products:
-        reason = NO_SEARCH.get(appliance.category) or ("none_now" if found else _reason(appliance.category, appliance.wattage))
+        reason = blocked or ("none_now" if found else _reason(appliance.category, appliance.wattage))
     return {"appliance_id": appliance.id, "products": products, "reason": reason, "live": found is not None,
             "checked_at": found.checked_at if found else None, "checked_on": CHECKED_ON}

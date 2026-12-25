@@ -16,6 +16,7 @@ from app.services.shops import KINDS, ShopSearch, ac_kind, named_kind, printed_w
     ("Xiaomi LED 32A", "<li>Rated Power: 50W</li>", 50),
     ("PEL Glass Door", "<td>Power Consumption</td>\n<td>130 Watt</td>", 130),
     ("EcoStar EW-T1002JB", "Washing Motor: 480W Spin Motor: 210W", 480),
+    ("Fischer F-200 Electric Geyser, 1500w x 2 Elements", "", 3000),
     ("Khursheed Astro Inverter Fan 3W to 45W", "", 45),
     ("Hisense LED 32", "Audio Power Output: 12 Watts", None),
     ("Dawlance Powercon", "Cooling running current 5 A. Mindful of power consumption.", None),
@@ -57,7 +58,7 @@ def _shops(calls=None):
     return ShopSearch(httpx.MockTransport(reply))
 
 
-def test_keeps_real_in_stock_products_cheapest_first():
+def test_keeps_real_in_stock_products_best_value_first():
     found = _shops().find(KINDS["ceiling_fan"], 80)
     assert [(offer.name, offer.price_pkr) for offer in found.offers] == [
         ("Royal Opal 30W Ceiling Fan – Prime", 11999), ("Paisa Ceiling Fan 30W", 13000), ("Antique 30 Watt Inverter Ceiling Fan", 13715)]
@@ -119,6 +120,21 @@ def test_no_search_where_fewer_watts_do_not_help(client, monkeypatch, category, 
     monkeypatch.setattr(routes, "shop_search", _shops(calls))
     row = client.get(f"/api/appliances/{_add(client, category=category)}/alternatives").json()
     assert row["reason"] == reason and row["products"] == [] and calls == []
+
+
+def test_heaters_and_pumps_are_not_searched_by_name(client, monkeypatch):
+    calls = []
+    monkeypatch.setattr(routes, "shop_search", _shops(calls))
+    for name, reason in (("Electric Geyser", "heating"), ("Water pump", "motor")):
+        row = client.get(f"/api/appliances/{_add(client, category='other', name=name, wattage=3000)}/alternatives").json()
+        assert row["reason"] == reason and calls == []
+
+
+def test_small_savings_are_left_out_and_best_value_leads():
+    rows = [_woo(f"Brand {n} 1 Ton AC", price, f"https://mns.com.pk/product/{n}/", details=f"Power Input: {watts} W")
+            for n, price, watts in ((1, 121000, 1410), (2, 128000, 1340), (3, 153900, 950))]
+    shops = ShopSearch(httpx.MockTransport(lambda _: httpx.Response(200, json=rows)))
+    assert [offer.watts for offer in shops.find(ac_kind(1), 1500).offers] == [950, 1340]
 
 
 def test_other_appliances_are_searched_by_name(client, monkeypatch):
