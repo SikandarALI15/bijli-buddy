@@ -67,6 +67,8 @@ export interface Alternative {
   shop: string
   url: string
   in_stock: boolean | null
+  /** Read from the shop just now, not from the saved list. */
+  live: boolean
   note: string
   new_kwh: number
   kwh_saved: number
@@ -75,7 +77,11 @@ export interface Alternative {
 }
 
 export interface Alternatives {
-  items: { appliance_id: number; products: Alternative[]; reason: 'heating' | 'not_found' | 'size' | 'already_low' | null }[]
+  appliance_id: number
+  products: Alternative[]
+  reason: 'heating' | 'motor' | 'led' | 'not_found' | 'none_now' | 'size' | 'already_low' | null
+  live: boolean
+  checked_at: string | null
   checked_on: string
 }
 

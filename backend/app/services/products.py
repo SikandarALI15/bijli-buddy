@@ -1,15 +1,19 @@
-"""Lower-power products sold in Pakistan.
+"""Lower-power products sold in Pakistan: a live search of shops, and a short saved list for when they do not answer.
 
-Every row was read from the shop's own page on CHECKED_ON. Prices and watts are copied, never estimated.
-Categories without a verified product stay empty, and the app says so.
+Every row of the saved list was read from the shop's own page on CHECKED_ON. Prices and watts are copied, never estimated.
+Where nothing is found, the app says so.
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from app.core.i18n import Lang, pick
+from app.models import Appliance
+from app.services.energy import Usage
 from app.services.overview import HomeState
+from app.services.shops import KINDS, Kind, ShopSearch, ac_kind, named_kind
 
 CHECKED_ON = "2026-12-25"
 
@@ -44,41 +48,91 @@ PRODUCTS = [
 
 # The listed AC is 1 ton. Above these watts the user's AC is probably larger, so it would not do the same job.
 MAX_WATTS_FOR_SIZE = {"ac": 1600, "inverter_ac": 1100}
-HEATING = {"iron", "microwave"}
+# For these, fewer watts means more time or less light, so a replacement does not do the same job for less.
+NO_SEARCH = {"iron": "heating", "microwave": "heating", "water_motor": "motor", "led_bulb": "led"}
+
+
+MAX_SHOWN = 4
 
 
 def _reason(category: str, wattage: float) -> str:
     """Why no product is shown."""
-    if category in HEATING:
-        return "heating"
+    if category in NO_SEARCH:
+        return NO_SEARCH[category]
     listed = [item for item in PRODUCTS if category in item.categories]
     if not listed:
         return "not_found"
     return "size" if wattage > MAX_WATTS_FOR_SIZE.get(category, float("inf")) else "already_low"
 
 
+def _priced(state: HomeState, appliance: Appliance, watts: float, price_pkr: int) -> dict:
+    """What the product would save in this home, from the user's own hours and price."""
+    before = Usage.of(appliance)
+    after = before.with_changes(wattage=watts)
+    saved = state.pricing.saving(before, after)
+    total = price_pkr * appliance.quantity
+    return {
+        "watts": watts, "price_pkr": price_pkr, "total_price": total,
+        "new_kwh": round(after.kwh, 1), "kwh_saved": round(before.kwh - after.kwh, 1),
+        "pkr_saved": round(saved) if saved is not None else None,
+        "payback_months": round(total / saved) if saved else None,
+    }
+
+
+def _saved_list(state: HomeState, appliance: Appliance, lang: Lang) -> list[dict]:
+    category = appliance.category
+    if appliance.wattage > MAX_WATTS_FOR_SIZE.get(category, float("inf")):
+        return []
+    products = [
+        {"name": item.name, "shop": item.shop, "url": item.url, "in_stock": item.in_stock, "live": False,
+         "note": pick(lang, item.note_en, item.note_ur)} | _priced(state, appliance, item.watts, item.price_pkr)
+        for item in PRODUCTS if category in item.categories and item.watts < appliance.wattage
+    ]
+    return sorted(products, key=lambda item: item["price_pkr"])
+
+
 def alternatives(state: HomeState, lang: Lang) -> dict:
-    """Products with fewer watts for each appliance, with savings from the user's own hours and price."""
+    """The saved list for every appliance, ready at once and without asking any shop."""
     items = []
-    for appliance, before in zip(state.user.appliances, state.usages):
-        products = []
-        for product in PRODUCTS:
-            category = appliance.category
-            if (category not in product.categories or product.watts >= appliance.wattage
-                    or appliance.wattage > MAX_WATTS_FOR_SIZE.get(category, float("inf"))):
-                continue
-            after = before.with_changes(wattage=product.watts)
-            saved = state.pricing.saving(before, after)
-            total = product.price_pkr * appliance.quantity
-            products.append({
-                "name": product.name, "watts": product.watts, "price_pkr": product.price_pkr, "total_price": total,
-                "shop": product.shop, "url": product.url, "in_stock": product.in_stock,
-                "note": pick(lang, product.note_en, product.note_ur),
-                "new_kwh": round(after.kwh, 1), "kwh_saved": round(before.kwh - after.kwh, 1),
-                "pkr_saved": round(saved) if saved is not None else None,
-                "payback_months": round(total / saved) if saved else None,
-            })
-        products.sort(key=lambda item: item["price_pkr"])
+    for appliance in state.user.appliances:
+        products = _saved_list(state, appliance, lang)
         items.append({"appliance_id": appliance.id, "products": products,
                       "reason": None if products else _reason(appliance.category, appliance.wattage)})
     return {"items": items, "checked_on": CHECKED_ON}
+
+
+def _ac_ton(appliance: Appliance) -> float:
+    """The size in the name if the user wrote it, else judged from the watts."""
+    if match := re.search(r"(\d(?:\.\d)?)\s*-?\s*ton", appliance.name, re.IGNORECASE):
+        return float(match[1])
+    one, one_and_half = (1100, 1700) if appliance.category == "inverter_ac" else (1600, 2300)
+    return 1 if appliance.wattage <= one else 1.5 if appliance.wattage <= one_and_half else 2
+
+
+def _kind(appliance: Appliance) -> Kind | None:
+    if appliance.category in NO_SEARCH:
+        return None
+    if appliance.category in MAX_WATTS_FOR_SIZE:
+        return ac_kind(_ac_ton(appliance))
+    if appliance.category in ("other", "computer"):
+        return named_kind(appliance.name)
+    return KINDS.get(appliance.category)
+
+
+def live_alternatives(state: HomeState, appliance: Appliance, lang: Lang, shops: ShopSearch | None) -> dict:
+    """Ask the shops now. Products from the saved list fill the gaps, and stand alone when no shop answers."""
+    kind = _kind(appliance)
+    found = shops.find(kind, appliance.wattage) if kind and shops else None
+    products = [
+        {"name": offer.name, "shop": offer.shop, "url": offer.url, "in_stock": True, "live": True, "note": ""}
+        | _priced(state, appliance, offer.watts, offer.price_pkr)
+        for offer in (found.offers[:MAX_SHOWN] if found else ())
+    ]
+    live_urls = {offer.url for offer in found.offers} if found else set()
+    if appliance.category not in MAX_WATTS_FOR_SIZE or _ac_ton(appliance) == 1:
+        products += [item for item in _saved_list(state, appliance, lang) if item["url"] not in live_urls][:MAX_SHOWN - len(products)]
+    reason = None
+    if not products:
+        reason = NO_SEARCH.get(appliance.category) or ("none_now" if found else _reason(appliance.category, appliance.wattage))
+    return {"appliance_id": appliance.id, "products": products, "reason": reason, "live": found is not None,
+            "checked_at": found.checked_at if found else None, "checked_on": CHECKED_ON}

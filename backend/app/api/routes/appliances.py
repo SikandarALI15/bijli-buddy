@@ -8,12 +8,14 @@ from app.core.i18n import Lang, pick
 from app.models import Appliance, User
 from app.schemas import ApplianceIn, ApplianceOut, PhotoIn
 from app.services.overview import HomeState, appliance_rows
-from app.services.photo_scan import ScanUnavailable, check_reading, limiter, read_document, scan_photo
-from app.services.products import alternatives
+from app.services.photo_scan import ScanLimiter, ScanUnavailable, check_reading, limiter, read_document, scan_photo
+from app.services.products import alternatives, live_alternatives
 from app.services.reference import reference_data
+from app.services.shops import search as shop_search
 
 router = APIRouter(prefix="/api", tags=["Appliances"])
 MAX_APPLIANCES = 200
+shop_limiter = ScanLimiter(per_user=60, total=600)
 
 
 def _row(row: dict) -> dict:
@@ -45,6 +47,14 @@ def list_appliances(state: State):
 def list_alternatives(state: State, lang: Language):
     """Lower-power products sold in Pakistan for each saved appliance, with shop, price and the date checked."""
     return alternatives(state, lang)
+
+
+@router.get("/appliances/{appliance_id}/alternatives")
+def search_alternatives(appliance_id: int, state: State, lang: Language):
+    """Look for lower-power products in Pakistani shops now. Replies are reused for 30 minutes."""
+    appliance = owned(state.user.appliances, appliance_id, "Appliance")
+    # Over the limit, the saved list is shown without asking the shops.
+    return live_alternatives(state, appliance, lang, shop_search if shop_limiter.allow(state.user.id) else None)
 
 
 @router.post("/appliances", status_code=201)

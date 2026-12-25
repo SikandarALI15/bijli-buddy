@@ -33,7 +33,7 @@ def test_no_rupees_without_a_price(client):
 
 
 @pytest.mark.parametrize(("category", "wattage", "reason"), [
-    ("iron", 1000, "heating"), ("television", 60, "not_found"), ("ac", 1900, "size"),
+    ("iron", 1000, "heating"), ("television", 60, "not_found"), ("water_motor", 750, "motor"), ("led_bulb", 12, "led"), ("ac", 1900, "size"),
     ("ceiling_fan", 30, "already_low"), ("inverter_ac", 900, "already_low"),
 ])
 def test_says_why_nothing_is_offered(client, category, wattage, reason):
