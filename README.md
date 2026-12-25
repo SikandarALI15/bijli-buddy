@@ -33,7 +33,7 @@ The user enters what they already know: appliances, a past bill and the number o
 |---|---|
 | 200 Unit Guard | Protected status from the last six bills, projected units, safe units a day, the bill at 200 beside 201, and months left to recover. Normal household meters only |
 | Dashboard | Six summary cards, four charts, messages for today, and a meter showing how many units a day keep you under your limit |
-| How to use | A short video with Roman Urdu captions and a five-step guide in English and Roman Urdu, open from the top of every page and from the welcome page |
+| How to use | A vertical video with an Urdu voice-over and Roman Urdu and English subtitles, and a five-step guide in English and Roman Urdu, open from the top of every page and from the welcome page |
 | Appliances | Add, edit and delete. Units, share and cost for each, with editable default wattages |
 | Lower-power products | Under each appliance: its details, and real products sold in Pakistan that do the same job with fewer watts. Each has a price, shop link, date checked, monthly saving and payback time. Says so when none was found |
 | Add by photo | Photograph an appliance or its label. Google Gemini recognises it, and the user checks the rows before adding them. Shown only when a Gemini key is set |

@@ -100,7 +100,7 @@ export const ur: Dict = {
       ['Dashboard dekhein', 'Yahan dekhein ke 200 se pehle kitne units baqi hain, roz kitne chala sakte hain, aur bill kitna aa sakta hai. 200 se upar jaane lagein to app pehle hi bata deti hai.', 'Dashboard kholein'],
       ['Bijli bachayein', 'Koi mashwara chunein aur dekhein kitne units aur rupay bachenge. “Theek hai, yeh karte hain” dabayein to aap ki list khud update ho jati hai. Appliances mein tafseel kholein to kam bijli wale products bhi milenge.', 'Bachat kholein'],
     ],
-    video: 'Video: Bijli Buddy istemal karne ka tarika', videoNote: 'Video, 2 minute 23 second, 8 MB. Awaz nahi hai, likhi hui hidayat hai. Is mein farzi demo ghar dikhaya gaya hai.',
+    play: 'Video chalayein', video: 'Video: Bijli Buddy istemal karne ka tarika', videoNote: 'Video, 3 minute 21 second, 8 MB. Urdu awaz, aur Roman Urdu aur English subtitles. Is mein farzi demo ghar dikhaya gaya hai.',
     routineTitle: 'Is ke baad',
     routine: ['Har ek do din baad meter ka number likhein. Bas chand second lagte hain.', 'Naya bill aaye to Bill ke page par likh dein.', 'Settings se apni recovery id save kar lein, taake doosre phone par bhi apna data khol sakein.', 'Sab raqmein andaza hain. Official bill mukhtalif ho sakta hai.'],
     extrasTitle: 'Jab zaroorat ho',
