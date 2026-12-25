@@ -122,6 +122,7 @@ export const en = {
       ['Check your dashboard', 'See how many units are left before 200, how many you can use each day, and what the bill may be. If you are heading over 200, you get a warning.', 'Open Dashboard'],
       ['Use less', 'Pick a change and see the units and rupees it saves. Tap “I will do this” and your appliance list updates. In Appliances, open the details to see products that use less power.', 'Open Save'],
     ] as [string, string, string][],
+    video: 'Video: how to use Bijli Buddy', videoNote: 'Video, 2 min 23 sec, 8 MB. No sound. Captions are in Roman Urdu, and it uses the made-up demo home.',
     routineTitle: 'After that',
     routine: ['Write the meter number every day or two. It takes a few seconds.', 'When a new bill arrives, add it on the Bill page.', 'Save your recovery id from Settings, so you can open your data on another phone.', 'All figures are estimates. Your official bill can be different.'],
     extrasTitle: 'When you need them',

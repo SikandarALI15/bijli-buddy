@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Brand, LanguageSwitch } from '../components/Layout'
 import { GuideSteps } from '../components/GuideSteps'
+import { HowToVideo } from '../components/HowToVideo'
 import { UnitMeter } from '../components/UnitMeter'
 import { Badge, Button, Modal } from '../components/ui'
 import { useApp } from '../context/AppContext'
@@ -81,7 +82,7 @@ export default function Welcome() {
           </ul>
         </main>
         <footer className="border-line text-muted border-t py-6 text-sm">{t.welcome.privacy}</footer>
-        {guide && <Modal title={t.guide.title} onClose={() => setGuide(false)}><GuideSteps links={false} /></Modal>}
+        {guide && <Modal title={t.guide.title} onClose={() => setGuide(false)}><HowToVideo /><GuideSteps links={false} /></Modal>}
       </div>
     </div>
   )

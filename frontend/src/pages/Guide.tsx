@@ -1,4 +1,5 @@
 import { GuideExtras, GuideSteps } from '../components/GuideSteps'
+import { HowToVideo } from '../components/HowToVideo'
 import { Card, PageHeader } from '../components/ui'
 import { useApp } from '../context/AppContext'
 
@@ -7,6 +8,7 @@ export default function Guide() {
   return (
     <div className="max-w-3xl">
       <PageHeader title={t.guide.title} intro={t.guide.intro} />
+      <HowToVideo />
       <GuideSteps />
       <div className="mt-4 space-y-4">
         <Card title={t.guide.routineTitle}>
