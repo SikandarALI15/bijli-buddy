@@ -88,7 +88,7 @@ export function Layout({ children }: { children: ReactNode }) {
     <div className="min-h-dvh lg:pl-60">
       <aside className="bg-navy fixed inset-y-0 left-0 z-30 hidden w-60 flex-col p-4 lg:flex">
         <div className="mb-7 px-1 pt-1"><Brand onNavy /></div>
-        <nav aria-label={t.nav.main} className="flex flex-col gap-1">
+        <nav data-tour="more" aria-label={t.nav.main} className="flex flex-col gap-1">
           {ITEMS.map(([path, key, Icon]) => (
             <NavLink key={path} to={path} end={path === '/'} className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${isActive ? 'bg-[#1d6ff2] text-white' : 'text-[#b4c2de] hover:bg-white/8 hover:text-white'}`}>
               <Icon size={18} aria-hidden /> {t.nav[key]}
@@ -102,7 +102,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <header className="border-line bg-surface/90 sticky top-0 z-20 flex items-center justify-between gap-2 border-b px-4 py-2 backdrop-blur lg:justify-end lg:px-8">
         <div className="lg:hidden"><Brand /></div>
         <div className="flex items-center gap-1">
-          <Link to="/guide" className="text-brand-ink hover:bg-raised flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold whitespace-nowrap">
+          <Link to="/guide" data-tour="guide" className="text-brand-ink hover:bg-raised flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold whitespace-nowrap">
             <CircleHelp size={18} aria-hidden /> {t.nav.guide}
           </Link>
           <div className="hidden sm:block"><LanguageSwitch /></div>
@@ -118,7 +118,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <Icon size={20} aria-hidden /> {t.nav[key]}
           </NavLink>
         ))}
-        <button type="button" className={mobileClass(inMore)} onClick={() => setMore(true)}>
+        <button type="button" data-tour="more" className={mobileClass(inMore)} onClick={() => setMore(true)}>
           <EllipsisVertical size={20} aria-hidden /> {t.nav.more}
         </button>
       </nav>

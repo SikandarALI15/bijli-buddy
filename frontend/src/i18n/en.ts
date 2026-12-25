@@ -113,6 +113,20 @@ export const en = {
     deleteTitle: (name: string) => `Delete ${name}?`, deleteNote: 'Its units will be removed from your estimates.', peakUse: (h: string) => `${h} peak hours a day`,
     assumedPeak: 'assumed', preview: (units: string) => `This uses about ${units} units a month.`,
   },
+  tour: {
+    start: 'Start the tour', next: 'Next', back: 'Back', skip: 'Skip tour', done: 'Done', stay: 'Stay in the demo',
+    stops: [
+      ['Your unit meter', 'How many units you have used, and where the month is heading. The goal is to stay under 200.'],
+      ['Add your appliances', 'Start here. Add your AC, fans, fridge and motor with the hours they run.'],
+      ['Details and better products', 'Open this to see power, units and cost, and products that do the same job with less electricity.'],
+      ['Add your last bill', 'Copy the units and amount from your bill, so costs match your own rate.'],
+      ['Write your meter number', 'Do this every day or two. Two readings show how much you use in a day.'],
+      ['See how to save', 'Each suggestion shows the rupees it saves. Accept one and your list updates.'],
+      ['Everything else', 'Battery backup, load-shedding, solar, the assistant and settings are in this menu.'],
+      ['Need help again?', 'The guide, the video and this tour are always here.'],
+    ] as [string, string][],
+    endTitle: 'You are ready', endDemo: 'That was a made-up home. Now add your own appliances and bill.', endOwn: 'Start with your appliances, then your last bill.',
+  },
   guide: {
     title: 'How to use Bijli Buddy', intro: 'Five steps. You need your last bill and the number on your meter.',
     steps: [
@@ -122,6 +136,7 @@ export const en = {
       ['Check your dashboard', 'See how many units are left before 200, how many you can use each day, and what the bill may be. If you are heading over 200, you get a warning.', 'Open Dashboard'],
       ['Use less', 'Pick a change and see the units and rupees it saves. Tap “I will do this” and your appliance list updates. In Appliances, open the details to see products that use less power.', 'Open Save'],
     ] as [string, string, string][],
+    offerTitle: 'New to Bijli Buddy?', offer: 'Take a short tour that points at each button, on a made-up home. Or watch a 3-minute video in Urdu with English subtitles. Both stay under “How to use”.', watch: 'Watch the video', skip: 'Skip',
     play: 'Play video', video: 'Video: how to use Bijli Buddy', videoNote: 'Video, 3 min 21 sec, 8 MB. Urdu voice, with Roman Urdu and English subtitles. It uses the made-up demo home.',
     routineTitle: 'After that',
     routine: ['Write the meter number every day or two. It takes a few seconds.', 'When a new bill arrives, add it on the Bill page.', 'Save your recovery id from Settings, so you can open your data on another phone.', 'All figures are estimates. Your official bill can be different.'],

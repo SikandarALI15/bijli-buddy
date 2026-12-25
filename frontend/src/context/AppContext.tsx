@@ -21,11 +21,15 @@ interface AppState {
   toggleTheme: () => void
   profile?: Profile
   profileFailed: boolean
-  reloadProfile: () => Promise<void>
+  reloadProfile: () => Promise<Profile | undefined>
   /** Changes whenever the active workspace changes, so pages remount with fresh data. */
   session: number
   openDemo: () => Promise<boolean>
-  openOwn: () => Promise<void>
+  openOwn: () => Promise<Profile | undefined>
+  /** The guided tour of the real screens. */
+  touring: boolean
+  startTour: () => void
+  endTour: () => void
   toast?: Toast
   notify: (text: string, bad?: boolean) => void
   notifyError: (error: unknown) => void
@@ -41,6 +45,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile>()
   const [profileFailed, setProfileFailed] = useState(false)
   const [session, setSession] = useState(0)
+  const [touring, setTouring] = useState(false)
   const [toast, setToast] = useState<Toast>()
   const t = lang === 'ur' ? ur : en
 
@@ -80,10 +85,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const reloadProfile = useCallback(async () => {
     try {
-      setProfile((await api.get<Profile>('/profile')).data)
+      const { data } = await api.get<Profile>('/profile')
+      setProfile(data)
       setProfileFailed(false)
+      return data
     } catch {
       setProfileFailed(true)
+      return undefined
     }
   }, [])
 
@@ -107,16 +115,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const openOwn = useCallback(async () => {
     setMode('own')
-    await reloadProfile()
+    const own = await reloadProfile()
     setSession((value) => value + 1)
+    return own
   }, [reloadProfile])
+
+  const startTour = useCallback(() => setTouring(true), [])
+  const endTour = useCallback(() => setTouring(false), [])
 
   const value = useMemo<AppState>(
     () => ({
       lang, setLang, t, theme, toggleTheme, profile, profileFailed, reloadProfile, session, openDemo, openOwn,
-      toast, notify, notifyError,
+      touring, startTour, endTour, toast, notify, notifyError,
     }),
-    [lang, setLang, t, theme, toggleTheme, profile, profileFailed, reloadProfile, session, openDemo, openOwn, toast, notify, notifyError],
+    [lang, setLang, t, theme, toggleTheme, profile, profileFailed, reloadProfile, session, openDemo, openOwn, touring, startTour, endTour, toast, notify, notifyError],
   )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

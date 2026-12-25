@@ -58,7 +58,7 @@ function ReadingForm({ readings, onSaved }: { readings: Reading[]; onSaved: () =
   }
 
   return (
-    <Card title={t.usage.addTitle}>
+    <Card tour="reading" title={t.usage.addTitle}>
       <form onSubmit={submit} noValidate className="space-y-4">
         <PhotoFill<{ reading_kwh: number | null; plausible: boolean }> kind="meter" onRead={({ reading_kwh, plausible }) => {
           if (reading_kwh === null) return false

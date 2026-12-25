@@ -91,6 +91,20 @@ export const ur: Dict = {
     wattNote: 'Default wattage andazay hain. Apni appliance ka label dekhein, kyun ke asal istemal model, umar aur mausam se badalta hai.', wattSource: 'Defaults K-Electric ki appliances ki list se', fridgeHint: 'Sirf woh ghante likhein jab motor chalti hai, aam taur par 8 se 12, poore 24 nahi.', acHint: 'AC beech mein rukta hai to poori wattage har waqt nahi leta. Agar aap ka AC aksar rukta hai to ghante kam likhein.',
     share: 'Hissa', cost: 'Mahana kharcha', usage: 'Istemal', empty: 'Abhi koi appliance nahi', emptyNote: 'Bari cheezon se shuru karein: AC, fridge, pankhay aur pani ki motor.', deleteTitle: (name) => `${name} delete karein?`, deleteNote: 'Is ke units aap ke andazay se nikal jayenge.', peakUse: (h) => `roz ${h} peak ghante`, assumedPeak: 'andaza', preview: (units) => `Yeh mahine ke taqreeban ${units} units leta hai.`,
   },
+  tour: {
+    start: 'Tour shuru karein', next: 'Agay', back: 'Peeche', skip: 'Tour chhorein', done: 'Theek hai', stay: 'Demo mein rahein',
+    stops: [
+      ['Aap ka unit meter', 'Ab tak kitne units chale aur mahina kahan tak jayega. Koshish yeh hai ke 200 ke andar rahein.'],
+      ['Appliances shamil karein', 'Yahan se shuru karein. AC, pankhay, fridge aur motor likhein, aur kitne ghante chalte hain.'],
+      ['Tafseel aur behtar products', 'Isay kholein to watts, units aur kharcha dekhein, aur wohi kaam kam bijli mein karne wale products bhi.'],
+      ['Pichla bill likhein', 'Bill se units aur raqam likhein, taake kharcha aap ke apne rate se nikle.'],
+      ['Meter ka number likhein', 'Har ek do din baad likhein. Do readings se roz ka istemal pata chalta hai.'],
+      ['Bachat ke mashwaray', 'Har mashwara batata hai kitne rupay bachenge. Maan lein to aap ki list khud update ho jati hai.'],
+      ['Baqi sab yahan hai', 'Battery backup, load-shedding, solar, madadgar aur settings is menu mein hain.'],
+      ['Dobara madad chahiye?', 'Guide, video aur yeh tour hamesha yahan milenge.'],
+    ],
+    endTitle: 'Ab aap tayyar hain', endDemo: 'Yeh farzi ghar tha. Ab apni appliances aur apna bill likhein.', endOwn: 'Pehle appliances likhein, phir pichla bill.',
+  },
   guide: {
     title: 'App istemal karne ka tarika', intro: 'Sirf paanch qadam. Pichla bill aur meter ka number paas rakhein.',
     steps: [
@@ -100,6 +114,7 @@ export const ur: Dict = {
       ['Dashboard dekhein', 'Yahan dekhein ke 200 se pehle kitne units baqi hain, roz kitne chala sakte hain, aur bill kitna aa sakta hai. 200 se upar jaane lagein to app pehle hi bata deti hai.', 'Dashboard kholein'],
       ['Bijli bachayein', 'Koi mashwara chunein aur dekhein kitne units aur rupay bachenge. “Theek hai, yeh karte hain” dabayein to aap ki list khud update ho jati hai. Appliances mein tafseel kholein to kam bijli wale products bhi milenge.', 'Bachat kholein'],
     ],
+    offerTitle: 'Bijli Buddy pehli baar khola hai?', offer: 'Chhota sa tour lein, jo farzi ghar par har button dikhata hai. Ya 3 minute ki Urdu video dekhein. Dono baad mein “Tarika” mein bhi mil jayenge.', watch: 'Video dekhein', skip: 'Abhi nahi',
     play: 'Video chalayein', video: 'Video: Bijli Buddy istemal karne ka tarika', videoNote: 'Video, 3 minute 21 second, 8 MB. Urdu awaz, aur Roman Urdu aur English subtitles. Is mein farzi demo ghar dikhaya gaya hai.',
     routineTitle: 'Is ke baad',
     routine: ['Har ek do din baad meter ka number likhein. Bas chand second lagte hain.', 'Naya bill aaye to Bill ke page par likh dein.', 'Settings se apni recovery id save kar lein, taake doosre phone par bhi apna data khol sakein.', 'Sab raqmein andaza hain. Official bill mukhtalif ho sakta hai.'],

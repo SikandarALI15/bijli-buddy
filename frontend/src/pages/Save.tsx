@@ -20,7 +20,7 @@ function SuggestionCard({ item, willCross, onDecide }: { item: Suggestion; willC
     setBusy(undefined)
   }
   return (
-    <article className="border-line bg-surface rounded-2xl border p-4 sm:p-5">
+    <article data-tour="suggestion" className="border-line bg-surface rounded-2xl border p-4 sm:p-5">
       <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
         <div className="min-w-0">
           <div className="mb-2 flex flex-wrap gap-1.5">

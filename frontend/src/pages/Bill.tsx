@@ -164,7 +164,7 @@ function History({ bills, asOf, onChange }: { bills: BillRow[]; asOf: string; on
   }
 
   return (
-    <Card title={t.bill.history} note={t.bill.historyNote}>
+    <Card tour="bill" title={t.bill.history} note={t.bill.historyNote}>
       <form onSubmit={submit} noValidate className="border-line mb-3 grid grid-cols-2 gap-3 border-b pb-5">
         <div className="col-span-2 space-y-2">
           <PhotoFill<BillPhoto> kind="bill" onRead={(read) => {

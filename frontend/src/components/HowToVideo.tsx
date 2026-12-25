@@ -2,15 +2,15 @@ import { Play } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useApp } from '../context/AppContext'
 
-/** The recorded walkthrough. Nothing but the poster is downloaded until the user presses play. */
-export function HowToVideo() {
+/** The recorded walkthrough. Nothing but the poster is downloaded until the user asks to play it. */
+export function HowToVideo({ autoPlay = false }: { autoPlay?: boolean }) {
   const { t } = useApp()
   const video = useRef<HTMLVideoElement>(null)
-  const [started, setStarted] = useState(false)
+  const [started, setStarted] = useState(autoPlay)
   return (
     <figure className="mb-4 text-center">
       <div className="relative inline-block max-w-full">
-        <video ref={video} controls playsInline preload="none" poster="/how-to-urdu.jpg" aria-label={t.guide.video} onPlay={() => setStarted(true)}
+        <video ref={video} autoPlay={autoPlay} controls playsInline preload="none" poster="/how-to-urdu.jpg" aria-label={t.guide.video} onPlay={() => setStarted(true)}
           className="border-line bg-navy block aspect-[9/16] h-auto max-h-[75dvh] max-w-full rounded-2xl border">
           <source src="/how-to-urdu.mp4" type="video/mp4" />
         </video>

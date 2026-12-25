@@ -40,9 +40,9 @@ export function IconButton({ icon: Icon, label, className = '', ...rest }: { ico
   )
 }
 
-export function Card({ title, note, action, children, className = '' }: { title?: string; note?: string; action?: ReactNode; children: ReactNode; className?: string }) {
+export function Card({ title, note, action, children, className = '', tour }: { tour?: string; title?: string; note?: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`border-line bg-surface min-w-0 rounded-2xl border p-4 sm:p-5 ${className}`}>
+    <section data-tour={tour} className={`border-line bg-surface min-w-0 rounded-2xl border p-4 sm:p-5 ${className}`}>
       {title && (
         <header className="mb-4 flex items-start justify-between gap-3">
           <div>

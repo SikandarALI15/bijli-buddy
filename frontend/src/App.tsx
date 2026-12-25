@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { Layout } from './components/Layout'
+import { Tour } from './components/Tour'
 import { ErrorState, PageSkeleton, ToastView } from './components/ui'
 import { useApp } from './context/AppContext'
 import NotFound from './pages/NotFound'
@@ -21,7 +22,7 @@ const Guide = lazy(() => import('./pages/Guide'))
 const Settings = lazy(() => import('./pages/Settings'))
 
 export default function App() {
-  const { profile, profileFailed, reloadProfile, session, t } = useApp()
+  const { profile, profileFailed, reloadProfile, session, t, touring } = useApp()
   const { pathname } = useLocation()
 
   if (!profile) {
@@ -68,6 +69,7 @@ export default function App() {
         />
         <Route path="*" element={profile.onboarded ? <Layout>{page}</Layout> : <Navigate to="/welcome" replace />} />
       </Routes>
+      {touring && profile.onboarded && <Tour />}
       <ToastView />
     </>
   )

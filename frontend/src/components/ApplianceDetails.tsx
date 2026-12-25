@@ -17,7 +17,7 @@ export function ApplianceDetails({ item, swap, checkedOn }: { item: Appliance; s
     ...(item.monthly_cost !== null ? [[t.swap.cost, pkr(item.monthly_cost)]] : []),
   ]
   return (
-    <details className="col-span-full mt-2">
+    <details data-tour="details" className="col-span-full mt-2">
       <summary className="text-brand-ink min-h-9 cursor-pointer py-1.5 text-sm font-semibold">{t.swap.details}</summary>
       <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-5">
         {facts.map(([label, value]) => (

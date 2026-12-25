@@ -30,7 +30,7 @@ export function UnitMeter({ watch, guard, actions = true }: { watch: UnitWatch |
   const { t } = useApp()
   if (!watch) {
     return (
-      <section className="bg-navy flex h-full flex-col justify-center rounded-2xl p-6 text-white">
+      <section data-tour="meter" className="bg-navy flex h-full flex-col justify-center rounded-2xl p-6 text-white">
         <Gauge className="text-amber mb-3" aria-hidden />
         <h2 className="text-lg font-semibold">{t.meter.empty}</h2>
         <p className="mt-1 mb-5 max-w-md text-sm text-[#b4c2de]">{t.meter.emptyNote}</p>
@@ -46,7 +46,7 @@ export function UnitMeter({ watch, guard, actions = true }: { watch: UnitWatch |
   const scale = Math.max(watch.limit, watch.projected_kwh, watch.used_kwh) * 1.08
   const at = (value: number) => `${Math.min(100, (value / scale) * 100)}%`
   return (
-    <section className="bg-navy h-full min-w-0 rounded-2xl p-5 text-white sm:p-6">
+    <section data-tour="meter" className="bg-navy h-full min-w-0 rounded-2xl p-5 text-white sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div>
           <h2 className="mb-2.5 text-sm font-medium text-[#b4c2de]">{t.meter.title}</h2>

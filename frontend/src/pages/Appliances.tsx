@@ -109,7 +109,7 @@ export default function Appliances() {
   }
   // Photo recognition needs a Gemini key on the server. Without one, only the form is offered.
   const addButton = (
-    <div className="flex flex-wrap justify-center gap-2">
+    <div data-tour="add" className="flex flex-wrap justify-center gap-2">
       {ai?.gemini_configured && <Button icon={Camera} onClick={() => setScanning(true)}>{t.scan.button}</Button>}
       <Button icon={Plus} variant={ai?.gemini_configured ? 'secondary' : 'primary'} onClick={() => setEditing('new')}>{t.appliances.add}</Button>
     </div>
